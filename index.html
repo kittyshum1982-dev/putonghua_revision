@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>普通話讀音及拼音教學網</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 pinyin-pro 拼音轉換庫（支援繁簡體及多音字詞組） -->
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+  <style>
+    /* 基礎字體與觸控優化 */
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", "Heiti TC", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 文章拼音標註 (Ruby) 樣式 */
+    ruby {
+      ruby-position: over;
+      margin: 0 2px;
+      line-height: 2.7;
+    }
+    rt {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #0284c7;
+      user-select: none;
+    }
+    .hide-pinyin rt {
+      visibility: hidden;
+    }
+
+    /* 朗讀中高亮句子 */
+    .sentence-active {
+      background-color: #fef08a;
+      border-radius: 6px;
+      padding: 2px 0;
+    }
+
+    /* 考試模式模糊遮蔽 */
+    .hidden-text {
+      color: transparent !important;
+      text-shadow: 0 0 12px rgba(0, 0, 0, 0.25);
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-12">
+
+  <!-- ==================== 頂部導覽列與全域語音設定 ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+            拼
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">普通話讀音及拼音教學網</h1>
+            <p class="text-xs text-slate-500">字詞發音・文章朗讀・拼音查字・聽寫練習</p>
+          </div>
+        </div>
+        <button id="toggleVoicePanelBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs sm:text-sm font-semibold border border-sky-200 transition active:scale-95 shrink-0">
+          ⚙ 語音設定
+        </button>
+      </div>
+
+      <!-- 可收合的全域語音與語速設定面板 -->
+      <div id="globalVoicePanel" class="hidden mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label for="globalVoiceSelect" class="font-semibold text-slate-700 shrink-0">朗讀語音（普通話 / 廣東話）</label>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <select id="globalVoiceSelect" class="flex-1 sm:w-60 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+            <button id="testVoiceBtn" type="button"
+              class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 transition active:scale-95">
+              🔊 測試
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <label for="globalRateRange" class="font-semibold text-slate-700 shrink-0">
+            預設語速：<span id="globalRateVal" class="text-sky-600 font-bold">0.65</span>x
+          </label>
+          <input type="range" id="globalRateRange" min="0.5" max="1.2" step="0.05" value="0.65"
+            class="w-40 sm:w-64 accent-sky-600 cursor-pointer" />
+        </div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          提示：手機最慢語速通常鎖定在 0.50x，建議用「逐字慢讀」。如 iPhone 選 Tingting 仍讀成廣東話，請在手機「設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文（中國大陸）」下載 Tingting，或改選清單內其他普通話／國語語音。
+        </p>
+      </div>
+
+      <!-- 四大功能分頁列 -->
+      <nav class="mt-3 grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-2xl" role="tablist">
+        <button type="button" data-tab="word"
+          class="tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-sky-700 shadow-sm">
+          字詞讀音
+        </button>
+        <button type="button" data-tab="article"
+          class="tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          文章朗讀
+        </button>
+        <button type="button" data-tab="pinyin"
+          class="tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          拼音查字
+        </button>
+        <button type="button" data-tab="dictation"
+          class="tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          詞語聽寫
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 輕量提示訊息 (取代 alert) -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap"></div>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- ==================== 分頁 1：字詞讀音 ==================== -->
+    <section id="tab-word" class="tab-panel space-y-4">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-800">輸入中文字或詞語</h2>
+          <button id="clearWordInputBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg">
+            清除
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="wordInput" type="text" maxlength="20" placeholder="例如：形容、湊巧、普通話..." value="形容"
+            class="flex-1 min-w-0 px-4 py-3 rounded-2xl border border-slate-300 text-lg font-medium focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button id="analyzeWordBtn" type="button"
+            class="px-4 sm:px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-sm transition active:scale-95 shrink-0">
+            顯示拼音
+          </button>
+        </div>
+
+        <!-- 快速範例詞語 -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-slate-500 font-medium mr-1">快速試讀：</span>
+          <button type="button" class="sample-word px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium transition">形容</button>
+          <button type="button" class="sample-word px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium transition">湊巧</button>
+          <button type="button" class="sample-word px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium transition">感冒</button>
+          <button type="button" class="sample-word px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium transition">糕點</button>
+          <button type="button" class="sample-word px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium transition">節省</button>
+          <button type="button" class="sample-word px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium transition">忠誠</button>
+        </div>
+
+        <!-- 語速與朗讀操作 -->
+        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-3">
+          <div class="flex items-center justify-between gap-3 text-sm">
+            <label for="wordRateRange" class="font-semibold text-slate-700 shrink-0">
+              朗讀語速：<span id="wordRateVal" class="text-sky-700 font-bold">0.65</span>x
+            </label>
+            <input type="range" id="wordRateRange" min="0.5" max="1.2" step="0.05" value="0.65"
+              class="w-36 sm:w-56 accent-sky-600 cursor-pointer" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="speakWordNormalBtn" type="button"
+              class="py-3 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-sm transition active:scale-95">
+              🔊 完整朗讀
+            </button>
+            <button id="speakWordSplitBtn" type="button"
+              class="py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm sm:text-base shadow-sm transition active:scale-95">
+              🐢 逐字慢讀
+            </button>
+          </div>
+        </div>
+
+        <!-- 拼音拆解結果卡片 -->
+        <div id="wordResultContainer" class="pt-2">
+          <div id="wordCharCards" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          <p class="text-xs text-slate-400 text-center mt-3">點擊任何一個單字卡片，即可單獨聆聽該字發音</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：文章朗讀（上限 350 字） ==================== -->
+    <section id="tab-article" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-slate-800">輸入練習文章</h2>
+          <div class="flex items-center gap-2">
+            <button id="loadSampleArticleBtn" type="button"
+              class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition">
+              載入範例文章
+            </button>
+            <span id="articleCharCount" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600">0 / 350 字</span>
+          </div>
+        </div>
+
+        <textarea id="articleInput" rows="5" maxlength="350"
+          placeholder="請在此輸入或貼上中文文章（最多 350 字）..."
+          class="w-full p-3.5 rounded-2xl border border-slate-300 text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+
+        <!-- 語速與拼音顯示控制 -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-3 text-sm">
+            <label for="articleRateRange" class="font-semibold text-slate-700 shrink-0">
+              朗讀語速：<span id="articleRateVal" class="text-sky-700 font-bold">0.70</span>x
+            </label>
+            <input type="range" id="articleRateRange" min="0.5" max="1.2" step="0.05" value="0.7"
+              class="w-36 sm:w-56 accent-sky-600 cursor-pointer" />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-slate-700">顯示拼音及聲調</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="articlePinyinToggle" class="sr-only peer" checked />
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 文章播放控制按鈕 -->
+        <div class="grid grid-cols-3 gap-2">
+          <button id="articlePlayBtn" type="button"
+            class="py-3 px-2 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-sm transition active:scale-95">
+            ▶ 朗讀全文
+          </button>
+          <button id="articlePauseBtn" type="button" disabled
+            class="py-3 px-2 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white font-bold text-sm sm:text-base shadow-sm transition active:scale-95">
+            ⏸ 暫停
+          </button>
+          <button id="articleStopBtn" type="button"
+            class="py-3 px-2 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm sm:text-base transition active:scale-95">
+            ⏹ 停止
+          </button>
+        </div>
+
+        <!-- 帶拼音標註的文章閱讀區 -->
+        <div class="border-t border-slate-200 pt-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-700">拼音閱讀區（點擊單字可單獨發聲）</h3>
+            <span id="articleStatusLabel" class="text-xs font-semibold text-sky-600"></span>
+          </div>
+          <div id="articlePreview"
+            class="min-h-[120px] p-4 rounded-2xl bg-sky-50/40 border border-sky-100 text-xl leading-loose tracking-wide break-words">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：拼音查字（附韻母聲調鍵盤） ==================== -->
+    <section id="tab-pinyin" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <h2 class="text-base font-bold text-slate-800">輸入拼音及聲調查找字詞</h2>
+          <span class="text-xs text-slate-500">支援單音節或雙音節（用空格隔開）</span>
+        </div>
+
+        <!-- 拼音輸入框與發聲按鈕 -->
+        <div class="flex gap-2">
+          <input id="pinyinSearchInput" type="text" placeholder="點下方鍵盤輸入，如 xíng 或 gǎn mào"
+            class="flex-1 min-w-0 px-4 py-3 rounded-2xl border border-slate-300 text-lg font-bold text-sky-800 tracking-wide focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button id="pinyinSpeakBtn" type="button"
+            class="px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm sm:text-base shadow-sm transition active:scale-95 shrink-0">
+            🔊 發聲
+          </button>
+        </div>
+
+        <!-- 專用拼音、韻母及聲調鍵盤 -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 select-none">
+          <!-- 聲調快速標註列 -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-600">① 聲調鍵（打完拼音點此自動標調）</span>
+              <div class="flex gap-1.5">
+                <button type="button" id="kbSpaceBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 active:scale-95">空格</button>
+                <button type="button" id="kbBackspaceBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 active:scale-95">⌫ 退格</button>
+                <button type="button" id="kbClearBtn" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-xs font-bold text-rose-600 hover:bg-rose-100 active:scale-95">清除</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-tone="1" class="kb-tone-btn py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-95">一聲 ˉ</button>
+              <button type="button" data-tone="2" class="kb-tone-btn py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-95">二聲 ˊ</button>
+              <button type="button" data-tone="3" class="kb-tone-btn py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-95">三聲 ˇ</button>
+              <button type="button" data-tone="4" class="kb-tone-btn py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-95">四聲 ˋ</button>
+              <button type="button" data-tone="0" class="kb-tone-btn py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs sm:text-sm active:scale-95">輕聲</button>
+            </div>
+          </div>
+
+          <!-- 鍵盤分類切換 -->
+          <div class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2">
+            <button type="button" data-kb-tab="vowels" class="kb-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-100 text-sky-800">帶調單韻母</button>
+            <button type="button" data-kb-tab="initials" class="kb-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">聲母 (b p m f...)</button>
+            <button type="button" data-kb-tab="finals" class="kb-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">複韻母 / 鼻韻母</button>
+          </div>
+
+          <!-- 鍵盤面板 A：帶調單韻母 -->
+          <div id="kb-panel-vowels" class="kb-panel">
+            <div class="grid grid-cols-6 gap-1.5" id="kbTonedVowelsGrid"></div>
+          </div>
+
+          <!-- 鍵盤面板 B：聲母 -->
+          <div id="kb-panel-initials" class="kb-panel hidden">
+            <div class="grid grid-cols-6 sm:grid-cols-8 gap-1.5" id="kbInitialsGrid"></div>
+          </div>
+
+          <!-- 鍵盤面板 C：複韻母與鼻韻母 -->
+          <div id="kb-panel-finals" class="kb-panel hidden">
+            <div class="grid grid-cols-5 sm:grid-cols-6 gap-1.5" id="kbFinalsGrid"></div>
+          </div>
+        </div>
+
+        <!-- 查詢結果：相關單字與詞語 -->
+        <div class="space-y-4 pt-1">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-700">相關單字（點擊發聲）</h3>
+              <span id="pinyinCharCount" class="text-xs text-slate-500"></span>
+            </div>
+            <div id="pinyinCharResults" class="flex flex-wrap gap-2 min-h-[48px] p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-sm text-slate-400">請輸入拼音（例如 xíng、mā、gǎn）</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-700">相關常用詞語（點擊發聲）</h3>
+              <span id="pinyinWordCount" class="text-xs text-slate-500"></span>
+            </div>
+            <div id="pinyinWordResults" class="flex flex-wrap gap-2 min-h-[48px] p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-sm text-slate-400">輸入拼音後將顯示相關詞語</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：詞語聽寫（自訂最多 10 題） ==================== -->
+    <section id="tab-dictation" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <!-- 自訂詞語輸入區 -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-800">自訂聽寫詞語</h2>
+            <span id="dictationCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-sky-50 text-sky-700 border border-sky-200">0 / 10 題</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="dictationAddInput" type="text" maxlength="12" placeholder="輸入字或詞語（最多 10 個）..."
+              class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 text-base font-medium focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button id="dictationAddBtn" type="button"
+              class="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:opacity-45 text-white font-bold text-sm sm:text-base shadow-sm transition active:scale-95 shrink-0">
+              ＋ 加入
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-6 text-center min-h-[190px] flex flex-col justify-center items-center gap-2.5">
+          <div class="text-sm font-semibold text-slate-500" id="progressLabel">尚未加入題目（最多 10 題）</div>
+          <div class="text-4xl font-bold text-sky-950 tracking-widest min-h-[48px]" id="wordDisplay">—</div>
+          <div class="text-lg font-medium text-sky-600 min-h-[26px]" id="pinyinDisplay"></div>
+          <div class="text-base font-bold text-amber-700 min-h-[26px]" id="countdownBox">請先在上方輸入並加入字詞</div>
+          <div class="w-full h-2.5 bg-sky-200 rounded-full overflow-hidden mt-1">
+            <div class="h-full w-0 bg-sky-600 transition-all duration-200" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button class="py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:opacity-45 text-white font-bold transition active:scale-95" id="startBtn" type="button" disabled>▶ 開始播放</button>
+          <button class="py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:opacity-45 text-white font-bold transition active:scale-95" id="pauseBtn" type="button" disabled>⏸ 暫停</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-45 text-slate-700 font-semibold text-sm transition active:scale-95" id="prevBtn" type="button" disabled>⏮ 上一題</button>
+          <button class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-45 text-slate-700 font-semibold text-sm transition active:scale-95" id="repeatBtn" type="button" disabled>🔁 重讀此題</button>
+          <button class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-45 text-slate-700 font-semibold text-sm transition active:scale-95" id="nextBtn" type="button" disabled>⏭ 下一題</button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <label for="readingMode" class="font-semibold text-slate-700">朗讀模式</label>
+            <select id="readingMode" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+              <option value="split" selected>逐字慢讀（最清韻母）</option>
+              <option value="twice">慢速連讀兩次</option>
+              <option value="once">單次朗讀</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="pauseSelect" class="font-semibold text-slate-700">每題停頓時間</label>
+            <select id="pauseSelect" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+              <option value="5">5 秒</option>
+              <option value="10" selected>10 秒</option>
+              <option value="15">15 秒</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="examModeToggle" class="font-semibold text-slate-700">考試模式（隱藏答案）</label>
+            <input type="checkbox" id="examModeToggle" checked class="w-5 h-5 accent-sky-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <strong class="text-sm text-slate-700">題目列表（點擊可單獨播放）</strong>
+            <div class="flex items-center gap-1.5">
+              <button class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" id="resetBtn" type="button">重設進度</button>
+              <button class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition" id="clearAllDictationBtn" type="button">清空全部</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="wordListGrid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 全域狀態、Toast 提示與語音合成引擎 (Web Speech API)
+    // =========================================================================
+    let voices = [];
+    let activeSpeechId = 0; // 用於避免重疊朗讀或過期 callback
+    let toastTimer = null;
+    let splitWordTimer = null;
+
+    const toastBox = document.getElementById("toastBox");
+    const toggleVoicePanelBtn = document.getElementById("toggleVoicePanelBtn");
+    const globalVoicePanel = document.getElementById("globalVoicePanel");
+    const globalVoiceSelect = document.getElementById("globalVoiceSelect");
+    const testVoiceBtn = document.getElementById("testVoiceBtn");
+    const globalRateRange = document.getElementById("globalRateRange");
+    const globalRateVal = document.getElementById("globalRateVal");
+
+    /**
+     * 判斷是否為廣東話語音
+     */
+    function isCantoneseVoice(v) {
+      const lang = (v.lang || "").toLowerCase().replace("_", "-");
+      const name = (v.name || "").toLowerCase();
+      return lang.includes("zh-hk") || lang.startsWith("yue") ||
+             name.includes("cantonese") || name.includes("粵") ||
+             name.includes("粤") || name.includes("香港") || name.includes("sinji");
+    }
+
+    /**
+     * 判斷是否為普通話／國語語音
+     */
+    function isMandarinVoice(v) {
+      if (isCantoneseVoice(v)) return false;
+      const lang = (v.lang || "").toLowerCase().replace("_", "-");
+      const name = (v.name || "").toLowerCase();
+      return lang.includes("zh-cn") || lang.includes("cmn") ||
+             lang.includes("zh-sg") || lang.includes("zh-tw") ||
+             lang === "zh" || name.includes("普通话") ||
+             name.includes("mandarin") || name.includes("tingting") ||
+             name.includes("meijia") || name.includes("國語") || name.includes("国语");
+    }
+
+    /**
+     * 載入系統語音並分為「普通話 / 國語」與「廣東話」兩組
+     * 使用 voiceURI 作為選項值，避免 iOS Safari 物件參考失效而跳回系統預設廣東話
+     */
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const allVoices = window.speechSynthesis.getVoices() || [];
+      const prevSelected = globalVoiceSelect.value;
+
+      const mandarinVoices = allVoices.filter(isMandarinVoice);
+      const cantoneseVoices = allVoices.filter(isCantoneseVoice);
+      voices = [...mandarinVoices, ...cantoneseVoices];
+
+      // 普通話排序：優先 zh-CN / cmn-Hans（如 Tingting、Google 普通话、Xiaoxiao），其次 zh-TW
+      mandarinVoices.sort((a, b) => {
+        const score = (v) => {
+          const lang = (v.lang || "").toLowerCase().replace("_", "-");
+          const name = (v.name || "").toLowerCase();
+          if (lang.includes("zh-cn") || lang.includes("cmn-hans")) {
+            if (name.includes("tingting") || name.includes("google") || name.includes("xiaoxiao")) return 0;
+            return 1;
+          }
+          if (lang.includes("zh-sg")) return 2;
+          return 3;
+        };
+        return score(a) - score(b);
+      });
+
+      globalVoiceSelect.innerHTML = "";
+
+      // 分組 1：普通話 / 國語
+      const mandarinGroup = document.createElement("optgroup");
+      mandarinGroup.label = "普通話 / 國語 (Mandarin)";
+      if (mandarinVoices.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "DEFAULT_ZH_CN";
+        opt.textContent = "系統預設普通話 (zh-CN)";
+        mandarinGroup.appendChild(opt);
+      } else {
+        mandarinVoices.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          mandarinGroup.appendChild(opt);
+        });
+      }
+      globalVoiceSelect.appendChild(mandarinGroup);
+
+      // 分組 2：廣東話
+      const cantoneseGroup = document.createElement("optgroup");
+      cantoneseGroup.label = "廣東話 (Cantonese)";
+      if (cantoneseVoices.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "DEFAULT_ZH_HK";
+        opt.textContent = "系統預設廣東話 (zh-HK)";
+        cantoneseGroup.appendChild(opt);
+      } else {
+        cantoneseVoices.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          cantoneseGroup.appendChild(opt);
+        });
+      }
+      globalVoiceSelect.appendChild(cantoneseGroup);
+
+      // 若之前已有手動選擇且仍存在於清單中，則保留該選項；否則預設選第一個普通話語音
+      const validValues = Array.from(globalVoiceSelect.options).map(o => o.value);
+      if (prevSelected && validValues.includes(prevSelected)) {
+        globalVoiceSelect.value = prevSelected;
+      } else if (globalVoiceSelect.options.length > 0) {
+        globalVoiceSelect.selectedIndex = 0;
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    toggleVoicePanelBtn.addEventListener("click", () => {
+      globalVoicePanel.classList.toggle("hidden");
+    });
+
+    testVoiceBtn.addEventListener("click", () => {
+      stopAllAudio();
+      const seqId = activeSpeechId;
+      const selectedURI = globalVoiceSelect.value;
+      const freshVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      const matched = freshVoices.find(v => v.voiceURI === selectedURI);
+      const isCanto = selectedURI === "DEFAULT_ZH_HK" || (matched && isCantoneseVoice(matched));
+      const sample = isCanto ? "你好，而家係廣東話發音測試。" : "你好，现在是普通话发音测试。";
+      speakSimple(sample, parseFloat(globalRateRange.value), seqId);
+    });
+
+    globalRateRange.addEventListener("input", () => {
+      const val = parseFloat(globalRateRange.value).toFixed(2);
+      globalRateVal.textContent = val;
+      wordRateRange.value = val;
+      wordRateVal.textContent = val;
+      articleRateRange.value = val;
+      articleRateVal.textContent = val;
+    });
+
+    /**
+     * 停止所有正在執行的語音與計時器
+     */
+    function stopAllAudio() {
+      activeSpeechId++;
+      if (splitWordTimer) {
+        clearTimeout(splitWordTimer);
+        splitWordTimer = null;
+      }
+      if (typeof clearDictationTimers === "function") clearDictationTimers();
+      if (typeof resetArticleReadingState === "function") resetArticleReadingState(false);
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (err) {
+          console.error("語音停止失敗:", err);
+        }
+      }
+    }
+
+    /**
+     * 朗讀單段文字（即時從系統取得最新 voice 物件並對齊 utter.lang，避免跳回廣東話）
+     */
+    function speakSimple(text, rate, seqId, onDone) {
+      if (!("speechSynthesis" in window)) {
+        showToast("此瀏覽器不支援語音朗讀功能");
+        if (onDone) onDone();
+        return;
+      }
+      if (!text || !text.trim()) {
+        if (onDone) onDone();
+        return;
+      }
+
+      try {
+        // 僅在正在朗讀或佇列未空時才呼叫 cancel，避免部分 iOS 版本重設語音
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = Math.max(0.5, Math.min(1.5, rate || 0.65));
+        utter.pitch = 1.0;
+
+        // 每次發聲前即時重新抓一次語音列表，確保 voice 物件有效
+        const freshVoices = window.speechSynthesis.getVoices() || [];
+        const selectedURI = globalVoiceSelect.value;
+
+        if (selectedURI === "DEFAULT_ZH_HK") {
+          utter.lang = "zh-HK";
+        } else if (selectedURI === "DEFAULT_ZH_CN" || !selectedURI) {
+          utter.lang = "zh-CN";
+        } else {
+          const matchedVoice = freshVoices.find(v => v.voiceURI === selectedURI);
+          if (matchedVoice) {
+            utter.voice = matchedVoice;
+            // 必須將 utter.lang 對齊所選語音的語言代碼（如 zh-CN 或 zh-HK）
+            utter.lang = (matchedVoice.lang || "zh-CN").replace("_", "-");
+          } else {
+            utter.lang = "zh-CN";
+          }
+        }
+
+        utter.onend = () => {
+          if (seqId === activeSpeechId && onDone) onDone();
+        };
+        utter.onerror = () => {
+          if (seqId === activeSpeechId && onDone) onDone();
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        console.error("朗讀錯誤:", err);
+        showToast("語音播放失敗，請檢查手機靜音鍵");
+        if (onDone) onDone();
+      }
+    }
+
+    // =========================================================================
+    // 2. 分頁切換控制
+    // =========================================================================
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        stopAllAudio();
+
+        tabBtns.forEach(b => {
+          const active = b.dataset.tab === target;
+          b.className = active
+            ? "tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-sky-700 shadow-sm"
+            : "tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+        });
+
+        tabPanels.forEach(panel => {
+          panel.classList.toggle("hidden", panel.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    // =========================================================================
+    // 3. 分頁 1：字詞讀音與拼音拆解
+    // =========================================================================
+    const wordInput = document.getElementById("wordInput");
+    const analyzeWordBtn = document.getElementById("analyzeWordBtn");
+    const clearWordInputBtn = document.getElementById("clearWordInputBtn");
+    const wordRateRange = document.getElementById("wordRateRange");
+    const wordRateVal = document.getElementById("wordRateVal");
+    const speakWordNormalBtn = document.getElementById("speakWordNormalBtn");
+    const speakWordSplitBtn = document.getElementById("speakWordSplitBtn");
+    const wordCharCards = document.getElementById("wordCharCards");
+
+    const TONE_LABELS = {
+      1: "第一聲 (陰平)",
+      2: "第二聲 (陽平)",
+      3: "第三聲 (上聲)",
+      4: "第四聲 (去聲)",
+      0: "輕聲"
+    };
+
+    function renderWordAnalysis() {
+      const raw = wordInput.value.trim();
+      wordCharCards.innerHTML = "";
+
+      if (!raw) {
+        wordCharCards.innerHTML = `<div class="col-span-full text-center py-6 text-sm text-slate-400">請在上方輸入中文字或詞語</div>`;
+        return;
+      }
+
+      if (!hasPinyinLib()) {
+        wordCharCards.innerHTML = `<div class="col-span-full text-center py-6 text-sm text-rose-500">拼音字典載入中或網路連線異常，請重新整理頁面。</div>`;
+        return;
+      }
+
+      try {
+        const details = window.pinyinPro.pinyin(raw, { type: "all" });
+        details.forEach(item => {
+          if (!item.origin.trim()) return;
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-center transition active:scale-95 flex flex-col items-center gap-1";
+
+          if (item.isZh) {
+            const toneText = TONE_LABELS[item.num] || "輕聲";
+            card.innerHTML = `
+              <span class="text-base font-bold text-sky-700">${item.pinyin}</span>
+              <span class="text-3xl font-bold text-slate-900 my-0.5">${item.origin}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${toneText}</span>
+              <span class="text-[11px] text-slate-500 mt-0.5">聲母: <b>${item.initial || "無"}</b> · 韻母: <b>${item.final || "無"}</b></span>
+            `;
+          } else {
+            card.innerHTML = `
+              <span class="text-xs text-slate-400">符號</span>
+              <span class="text-3xl font-bold text-slate-700 my-1">${item.origin}</span>
+            `;
+          }
+
+          card.addEventListener("click", () => {
+            stopAllAudio();
+            const seqId = activeSpeechId;
+            speakSimple(item.origin, parseFloat(wordRateRange.value), seqId);
+          });
+          wordCharCards.appendChild(card);
+        });
+      } catch (err) {
+        console.error("拼音拆解失敗:", err);
+        showToast("無法解析拼音，請重試");
+      }
+    }
+
+    wordRateRange.addEventListener("input", () => {
+      wordRateVal.textContent = parseFloat(wordRateRange.value).toFixed(2);
+    });
+
+    analyzeWordBtn.addEventListener("click", renderWordAnalysis);
+    wordInput.addEventListener("input", renderWordAnalysis);
+    clearWordInputBtn.addEventListener("click", () => {
+      stopAllAudio();
+      wordInput.value = "";
+      renderWordAnalysis();
+      wordInput.focus();
+    });
+
+    document.querySelectorAll(".sample-word").forEach(btn => {
+      btn.addEventListener("click", () => {
+        wordInput.value = btn.textContent.trim();
+        renderWordAnalysis();
+        stopAllAudio();
+        const seqId = activeSpeechId;
+        speakSimple(wordInput.value, parseFloat(wordRateRange.value), seqId);
+      });
+    });
+
+    speakWordNormalBtn.addEventListener("click", () => {
+      const text = wordInput.value.trim();
+      if (!text) return showToast("請先輸入字或詞語");
+      stopAllAudio();
+      const seqId = activeSpeechId;
+      speakSimple(text, parseFloat(wordRateRange.value), seqId);
+    });
+
+    speakWordSplitBtn.addEventListener("click", () => {
+      const text = wordInput.value.trim();
+      if (!text) return showToast("請先輸入字或詞語");
+      stopAllAudio();
+      const seqId = activeSpeechId;
+      const rate = parseFloat(wordRateRange.value);
+      const chars = Array.from(text).filter(ch => ch.trim() !== "");
+      const steps = chars.map(ch => ({ text: ch, delay: 700 }));
+      if (chars.length > 1) {
+        steps.push({ text, delay: 0 });
+      }
+
+      let idx = 0;
+      function runNext() {
+        if (seqId !== activeSpeechId || idx >= steps.length) return;
+        const step = steps[idx++];
+        speakSimple(step.text, rate, seqId, () => {
+          if (seqId !== activeSpeechId) return;
+          if (step.delay > 0) {
+            splitWordTimer = setTimeout(runNext, step.delay);
+          }
+        });
+      }
+      runNext();
+    });
+
+    // =========================================================================
+    // 4. 分頁 2：文章朗讀（上限 350 字，支援顯示／隱藏拼音與逐句朗讀）
+    // =========================================================================
+    const articleInput = document.getElementById("articleInput");
+    const articleCharCount = document.getElementById("articleCharCount");
+    const loadSampleArticleBtn = document.getElementById("loadSampleArticleBtn");
+    const articleRateRange = document.getElementById("articleRateRange");
+    const articleRateVal = document.getElementById("articleRateVal");
+    const articlePinyinToggle = document.getElementById("articlePinyinToggle");
+    const articlePlayBtn = document.getElementById("articlePlayBtn");
+    const articlePauseBtn = document.getElementById("articlePauseBtn");
+    const articleStopBtn = document.getElementById("articleStopBtn");
+    const articlePreview = document.getElementById("articlePreview");
+    const articleStatusLabel = document.getElementById("articleStatusLabel");
+
+    const SAMPLE_ARTICLE = "今天天氣真好，藍天上飄著幾朵白雲。小明和同學一起去公園散步，他們看見綠油油的草地和美麗的花朵，感到十分開心。老師提醒大家要愛護環境，節省資源，做一個誠實有禮貌的好孩子。";
+
+    let articleSentences = [];
+    let articleCurrentIdx = 0;
+    let isArticlePlaying = false;
+    let isArticlePaused = false;
+
+    function renderArticlePreview() {
+      const text = articleInput.value.slice(0, 350);
+      if (articleInput.value.length > 350) articleInput.value = text;
+      articleCharCount.textContent = `${text.length} / 350 字`;
+
+      articlePreview.classList.toggle("hide-pinyin", !articlePinyinToggle.checked);
+      articlePreview.innerHTML = "";
+      articleSentences = [];
+
+      if (!text.trim()) {
+        articlePreview.innerHTML = `<span class="text-sm text-slate-400">請在上方輸入文章，或點擊「載入範例文章」試用。</span>`;
+        return;
+      }
+
+      // 依標點與換行分句，方便逐句高亮朗讀
+      const parts = text.match(/[^。！？!?\n]+[。！？!?\n]*/g) || [text];
+      parts.forEach((sentence, sIdx) => {
+        const span = document.createElement("span");
+        span.dataset.sentenceIdx = String(sIdx);
+        span.className = "article-sentence transition-colors";
+
+        if (hasPinyinLib()) {
+          try {
+            const items = window.pinyinPro.pinyin(sentence, { type: "all" });
+            items.forEach(item => {
+              if (item.origin === "\n") {
+                span.appendChild(document.createElement("br"));
+              } else if (item.isZh) {
+                const ruby = document.createElement("ruby");
+                ruby.className = "cursor-pointer hover:bg-sky-100 rounded px-0.5 transition";
+                ruby.innerHTML = `${item.origin}<rt>${item.pinyin}</rt>`;
+                ruby.addEventListener("click", () => {
+                  stopAllAudio();
+                  const seqId = activeSpeechId;
+                  speakSimple(item.origin, parseFloat(articleRateRange.value), seqId);
+                });
+                span.appendChild(ruby);
+              } else {
+                span.appendChild(document.createTextNode(item.origin));
+              }
+            });
+          } catch (err) {
+            span.textContent = sentence;
+          }
+        } else {
+          span.textContent = sentence;
+        }
+
+        articlePreview.appendChild(span);
+        articleSentences.push({ text: sentence.trim(), el: span });
+      });
+    }
+
+    function clearArticleHighlight() {
+      document.querySelectorAll(".article-sentence").forEach(el => el.classList.remove("sentence-active"));
+    }
+
+    function resetArticleReadingState(clearStatus = true) {
+      isArticlePlaying = false;
+      isArticlePaused = false;
+      articlePauseBtn.disabled = true;
+      articlePauseBtn.textContent = "⏸ 暫停";
+      articlePlayBtn.textContent = "▶ 朗讀全文";
+      clearArticleHighlight();
+      if (clearStatus) articleStatusLabel.textContent = "";
+    }
+
+    function playArticleFrom(index) {
+      if (index >= articleSentences.length) {
+        resetArticleReadingState(false);
+        articleStatusLabel.textContent = "✅ 全文朗讀完成";
+        return;
+      }
+
+      articleCurrentIdx = index;
+      const item = articleSentences[index];
+      if (!item.text) {
+        playArticleFrom(index + 1);
+        return;
+      }
+
+      clearArticleHighlight();
+      item.el.classList.add("sentence-active");
+      articleStatusLabel.textContent = `🔊 朗讀中（第 ${index + 1} / ${articleSentences.length} 句）`;
+
+      const seqId = activeSpeechId;
+      speakSimple(item.text, parseFloat(articleRateRange.value), seqId, () => {
+        if (seqId !== activeSpeechId || !isArticlePlaying || isArticlePaused) return;
+        playArticleFrom(index + 1);
+      });
+    }
+
+    articleInput.addEventListener("input", () => {
+      stopAllAudio();
+      renderArticlePreview();
+    });
+
+    loadSampleArticleBtn.addEventListener("click", () => {
+      stopAllAudio();
+      articleInput.value = SAMPLE_ARTICLE;
+      renderArticlePreview();
+    });
+
+    articleRateRange.addEventListener("input", () => {
+      articleRateVal.textContent = parseFloat(articleRateRange.value).toFixed(2);
+    });
+
+    articlePinyinToggle.addEventListener("change", () => {
+      articlePreview.classList.toggle("hide-pinyin", !articlePinyinToggle.checked);
+    });
+
+    articlePlayBtn.addEventListener("click", () => {
+      if (!articleInput.value.trim()) return showToast("請先輸入文章內容");
+      stopAllAudio();
+      isArticlePlaying = true;
+      isArticlePaused = false;
+      articlePauseBtn.disabled = false;
+      articlePauseBtn.textContent = "⏸ 暫停";
+      articlePlayBtn.textContent = "▶ 重新朗讀";
+      playArticleFrom(0);
+    });
+
+    articlePauseBtn.addEventListener("click", () => {
+      if (!isArticlePlaying) return;
+      isArticlePaused = !isArticlePaused;
+      if (isArticlePaused) {
+        activeSpeechId++;
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        articlePauseBtn.textContent = "▶ 繼續";
+        articleStatusLabel.textContent = `⏸ 已暫停（第 ${articleCurrentIdx + 1} 句）`;
+      } else {
+        articlePauseBtn.textContent = "⏸ 暫停";
+        playArticleFrom(articleCurrentIdx);
+      }
+    });
+
+    articleStopBtn.addEventListener("click", () => {
+      stopAllAudio();
+      resetArticleReadingState(true);
+    });
+
+    // =========================================================================
+    // 5. 分頁 3：拼音查字與專用韻母／聲調鍵盤
+    // =========================================================================
+    const pinyinSearchInput = document.getElementById("pinyinSearchInput");
+    const pinyinSpeakBtn = document.getElementById("pinyinSpeakBtn");
+    const pinyinCharResults = document.getElementById("pinyinCharResults");
+    const pinyinWordResults = document.getElementById("pinyinWordResults");
+    const pinyinCharCount = document.getElementById("pinyinCharCount");
+    const pinyinWordCount = document.getElementById("pinyinWordCount");
+
+    // 內建常用繁體漢字庫（載入時透過 pinyin-pro 自動建立完整拼音反查索引）
+    const COMMON_CHARS =
+      "的一是不了在人有我他這個們中來上大為和國地到以說時要就出會可也你對生能而子那得於著下自之年過發後作裡用道行所然家種事成方多經麼去法學如都同現當沒動面起看定天分還進好小部其些主樣理心她本前開但因只從想實日軍者意無力它與長把機十民第公此已工使情明性知全三又關點正業外將兩高間由問很最重並物手應戰向頭文體政美相見被利什二等產或新己制身果加西斯月話合回特代內信表化老給世位次度門任常先海通教兒原東聲提立及比員解水名真論處走義各入幾口認條平系氣題活爾更別打女變四神總何電數安少報才結反受目太量再感建務做接必場件計管期市直德資命山金指克許統區保至隊形社便空決治展馬科司五基眼書非則聽白卻界達光放強即像難且權思王象完設式色路記南品住告類求據程北邊死張該交規萬取拉格望覺術領共確傳師觀清今切院讓識候帶導爭運笑飛風步改收根干造言聯持組每濟車親極林服快辦議往元英士證近失轉夫令準布始怎呢存未遠叫台單影具羅字愛擊流備兵連調深商算質團集百需價花黨華城石級整府離況亞請技際約示復病息究線似官火斷精滿支視消越器容照須九增研寫稱企八功嗎包片史委乎查輕易早曾除農找裝廣顯吧阿李標談吃圖念六引歷首醫局突專費號另週較注語僅考落青隨選列武紅響雖推勢參希古眾構房半節土投某案黑維革劃敵致陳律足態護七興派策評補熱光" +
+      "爸媽哥姐弟妹爺奶叔姨老師同學朋友孩子寶貝身體眼睛耳朵鼻子嘴巴頭髮手指腳丫心情快樂開心高興難過傷心生氣害怕緊張安靜熱鬧聰明活潑善良誠實勇敢謙虛禮貌認真仔細努力進步成功失敗容易困難簡單複雜重要特別有趣精彩豐富美麗漂亮可愛乾淨整齊舒服方便安全危險健康平安幸福感謝抱歉歡迎再見早安晚安" +
+      "春夏秋冬陽光太陽月亮星星天空雲彩風雨雷電雪花彩虹山水河湖海島森林草原花園樹木草地樹葉花朵果實蘋果香蕉西瓜草莓葡萄橙子桃子梨子檸檬蔬菜番茄蘿蔔白菜土豆米飯麵條麵包牛奶雞蛋魚肉雞鴨豬牛羊馬狗貓兔熊獅虎象猴鳥雞鵝蜂蝶蟲蛇蛙龜龍鳳" +
+      "衣褲鞋帽襪子書包鉛筆橡皮尺子課本作業考卷成績教室操場圖書館醫院銀行超市商店公園動物園博物館車站機場地鐵巴士計程車火車飛機輪船單車紅綠燈斑馬線電話手機電腦電視冰箱空調洗衣機桌子椅子床鋪窗戶房門燈光鐘錶眼鏡雨傘鑰匙錢包" +
+      "湊巧感冒糕點拍照節省景色忠誠形容普通話拼音聲母韻母聲調練習聽寫閱讀朗讀唱歌跳舞畫畫寫字跑步游泳踢球打球爬山旅行散步睡覺起床刷牙洗臉吃飯喝水做飯洗碗掃地擦桌買菜購物幫助分享合作團結保護環境節約環保垃圾分類";
+
+    // 內建常用詞語庫
+    const COMMON_WORDS = [
+      "形容", "湊巧", "感冒", "糕點", "拍照", "節省", "景色", "忠誠",
+      "普通話", "小朋友", "老師", "同學", "學校", "教室", "圖書館", "操場",
+      "爸爸", "媽媽", "哥哥", "姐姐", "弟弟", "妹妹", "爺爺", "奶奶", "朋友",
+      "早上", "中午", "下午", "晚上", "今天", "明天", "昨天", "星期",
+      "春天", "夏天", "秋天", "冬天", "天氣", "太陽", "月亮", "星星", "白雲", "藍天", "彩虹", "下雨", "刮風",
+      "蘋果", "香蕉", "西瓜", "草莓", "葡萄", "牛奶", "麵包", "米飯", "麵條", "蛋糕", "餅乾",
+      "紅色", "藍色", "黃色", "綠色", "白色", "黑色", "顏色",
+      "小貓", "小狗", "兔子", "熊貓", "大象", "獅子", "老虎", "小鳥", "蝴蝶", "蜜蜂",
+      "書包", "鉛筆", "課本", "作業", "考試", "成績", "進步", "努力", "認真", "仔細",
+      "開心", "快樂", "高興", "難過", "生氣", "勇敢", "誠實", "禮貌", "謙虛", "善良", "聰明", "活潑",
+      "健康", "平安", "幸福", "感謝", "對不起", "沒關係", "再見", "歡迎",
+      "公園", "醫院", "超市", "車站", "機場", "地鐵", "火車", "飛機", "輪船", "單車",
+      "電腦", "手機", "電視", "電話", "音樂", "運動", "游泳", "跑步", "畫畫", "唱歌", "跳舞", "閱讀", "寫字",
+      "美麗", "漂亮", "可愛", "乾淨", "整齊", "舒服", "安靜", "熱鬧", "安全", "方便", "簡單", "困難", "容易", "重要", "有趣", "精彩",
+      "幫助", "分享", "合作", "團結", "保護", "環境", "節約", "環保", "旅行", "散步", "風景"
+    ];
+
+    const tonedCharMap = new Map(); // "xíng" -> ["形", "行", ...]
+    const plainCharMap = new Map(); // "xing" -> ["形", "行", "星", ...]
+    let indexedWords = [];          // { word, toned, plain }
+
+    function buildPinyinIndex() {
+      if (!hasPinyinLib()) return;
+      const seenChars = new Set();
+
+      for (const ch of Array.from(COMMON_CHARS)) {
+        if (seenChars.has(ch)) continue;
+        seenChars.add(ch);
+        try {
+          const tonedList = window.pinyinPro.pinyin(ch, { type: "array", multiple: true });
+          const plainList = window.pinyinPro.pinyin(ch, { type: "array", toneType: "none", multiple: true });
+
+          tonedList.forEach(py => {
+            const key = py.toLowerCase();
+            if (!tonedCharMap.has(key)) tonedCharMap.set(key, []);
+            if (!tonedCharMap.get(key).includes(ch)) tonedCharMap.get(key).push(ch);
+          });
+
+          plainList.forEach(py => {
+            const key = py.toLowerCase();
+            if (!plainCharMap.has(key)) plainCharMap.set(key, []);
+            if (!plainCharMap.get(key).includes(ch)) plainCharMap.get(key).push(ch);
+          });
+        } catch (err) {
+          // 忽略單字索引錯誤
+        }
+      }
+
+      const uniqueWords = Array.from(new Set(COMMON_WORDS));
+      indexedWords = uniqueWords.map(w => {
+        try {
+          return {
+            word: w,
+            toned: window.pinyinPro.pinyin(w).toLowerCase(),
+            plain: window.pinyinPro.pinyin(w, { toneType: "none" }).toLowerCase()
+          };
+        } catch (err) {
+          return { word: w, toned: "", plain: "" };
+        }
+      });
+    }
+
+    // 聲調轉換對照表
+    const TONE_MAP = {
+      a: ["a", "ā", "á", "ǎ", "à"],
+      o: ["o", "ō", "ó", "ǒ", "ò"],
+      e: ["e", "ē", "é", "ě", "è"],
+      i: ["i", "ī", "í", "ǐ", "ì"],
+      u: ["u", "ū", "ú", "ǔ", "ù"],
+      ü: ["ü", "ǖ", "ǘ", "ǚ", "ǜ"]
+    };
+
+    const STRIP_TONE_MAP = {
+      ā: "a", á: "a", ǎ: "a", à: "a",
+      ō: "o", ó: "o", ǒ: "o", ò: "o",
+      ē: "e", é: "e", ě: "e", è: "e",
+      ī: "i", í: "i", ǐ: "i", ì: "i",
+      ū: "u", ú: "u", ǔ: "u", ù: "u",
+      ǖ: "ü", ǘ: "ü", ǚ: "ü", ǜ: "ü",
+      v: "ü"
+    };
+
+    function stripTone(str) {
+      return str.toLowerCase().replace(/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜv]/g, m => STRIP_TONE_MAP[m] || m);
+    }
+
+    /**
+     * 依漢語拼音標調規則 (a > o > e > i/u 標在後 > ü) 為最後一個音節加上聲調
+     */
+    function applyToneToLastSyllable(toneNum) {
+      const val = pinyinSearchInput.value;
+      const parts = val.split(" ");
+      let last = parts[parts.length - 1];
+      if (!last) {
+        showToast("請先輸入聲母或韻母，再點選聲調");
+        return;
+      }
+
+      let base = stripTone(last);
+      if (toneNum === 0) {
+        parts[parts.length - 1] = base;
+        pinyinSearchInput.value = parts.join(" ");
+        searchByPinyin();
+        return;
+      }
+
+      let targetIdx = -1;
+      if (base.includes("a")) targetIdx = base.indexOf("a");
+      else if (base.includes("o")) targetIdx = base.indexOf("o");
+      else if (base.includes("e")) targetIdx = base.indexOf("e");
+      else if (base.includes("iu")) targetIdx = base.indexOf("u");
+      else if (base.includes("ui")) targetIdx = base.indexOf("i");
+      else {
+        for (let i = 0; i < base.length; i++) {
+          if ("iuü".includes(base[i])) {
+            targetIdx = i;
+            break;
+          }
+        }
+      }
+
+      if (targetIdx === -1) {
+        showToast("請先輸入韻母 (a o e i u ü)，再標註聲調");
+        return;
+      }
+
+      const vowel = base[targetIdx];
+      const tonedVowel = TONE_MAP[vowel][toneNum];
+      parts[parts.length - 1] = base.slice(0, targetIdx) + tonedVowel + base.slice(targetIdx + 1);
+      pinyinSearchInput.value = parts.join(" ");
+      searchByPinyin();
+    }
+
+    let currentTopSpeakable = "";
+
+    function searchByPinyin() {
+      const query = pinyinSearchInput.value.trim().toLowerCase().replace(/v/g, "ü").replace(/\s+/g, " ");
+      pinyinCharResults.innerHTML = "";
+      pinyinWordResults.innerHTML = "";
+      pinyinCharCount.textContent = "";
+      pinyinWordCount.textContent = "";
+      currentTopSpeakable = "";
+
+      if (!query) {
+        pinyinCharResults.innerHTML = `<span class="text-sm text-slate-400">請輸入拼音（例如 xíng、mā、gǎn）</span>`;
+        pinyinWordResults.innerHTML = `<span class="text-sm text-slate-400">輸入拼音後將顯示相關詞語</span>`;
+        return;
+      }
+
+      const hasToneMark = /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/.test(query);
+      const syllables = query.split(" ");
+      const lastSyllable = syllables[syllables.length - 1];
+
+      // 1. 查找單字（單音節直接查；多音節查最後一個音節）
+      const charList = hasToneMark
+        ? (tonedCharMap.get(lastSyllable) || [])
+        : (plainCharMap.get(lastSyllable) || []);
+
+      pinyinCharCount.textContent = `共 ${charList.length} 字`;
+      if (charList.length === 0) {
+        pinyinCharResults.innerHTML = `<span class="text-sm text-slate-400">找不到「${lastSyllable}」的對應常用字</span>`;
+      } else {
+        currentTopSpeakable = charList[0];
+        charList.slice(0, 36).forEach(ch => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "w-11 h-11 rounded-xl bg-white hover:bg-sky-100 border border-slate-200 hover:border-sky-400 text-xl font-bold text-slate-800 shadow-sm transition active:scale-95";
+          btn.textContent = ch;
+          btn.addEventListener("click", () => {
+            stopAllAudio();
+            const seqId = activeSpeechId;
+            speakSimple(ch, parseFloat(globalRateRange.value), seqId);
+          });
+          pinyinCharResults.appendChild(btn);
+        });
+      }
+
+      // 2. 查找相關詞語
+      const matchedWords = indexedWords.filter(item => {
+        if (hasToneMark) {
+          return item.toned === query || item.toned.split(" ").includes(query) || item.toned.includes(query);
+        }
+        return item.plain === query || item.plain.split(" ").includes(query) || item.plain.includes(query);
+      });
+
+      pinyinWordCount.textContent = `共 ${matchedWords.length} 個詞語`;
+      if (matchedWords.length === 0) {
+        pinyinWordResults.innerHTML = `<span class="text-sm text-slate-400">暫無「${query}」的相關詞語</span>`;
+      } else {
+        if (syllables.length > 1 || !currentTopSpeakable) {
+          currentTopSpeakable = matchedWords[0].word;
+        }
+        matchedWords.slice(0, 20).forEach(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-3 py-2 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-400 text-left shadow-sm transition active:scale-95";
+          btn.innerHTML = `<div class="text-base font-bold text-slate-800">${item.word}</div><div class="text-xs text-sky-600 font-semibold">${item.toned}</div>`;
+          btn.addEventListener("click", () => {
+            stopAllAudio();
+            const seqId = activeSpeechId;
+            speakSimple(item.word, parseFloat(globalRateRange.value), seqId);
+          });
+          pinyinWordResults.appendChild(btn);
+        });
+      }
+    }
+
+    function initPinyinKeyboard() {
+      const tonedVowels = [
+        "ā", "á", "ǎ", "à", "a", "ü",
+        "ō", "ó", "ǒ", "ò", "o", "ǖ",
+        "ē", "é", "ě", "è", "e", "ǘ",
+        "ī", "í", "ǐ", "ì", "i", "ǚ",
+        "ū", "ú", "ǔ", "ù", "u", "ǜ"
+      ];
+      const initials = [
+        "b", "p", "m", "f", "d", "t", "n", "l",
+        "g", "k", "h", "j", "q", "x", "zh", "ch",
+        "sh", "r", "z", "c", "s", "y", "w"
+      ];
+      const finals = [
+        "ai", "ei", "ui", "ao", "ou", "iu",
+        "ie", "üe", "er", "an", "en", "in",
+        "un", "ün", "ang", "eng", "ing", "ong",
+        "ia", "iao", "ian", "iang", "iong", "ua",
+        "uo", "uai", "uan", "uang"
+      ];
+
+      function renderKeys(containerId, keys) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        keys.forEach(k => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = k;
+          btn.className = "py-2 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-400 text-sm sm:text-base font-bold text-slate-800 shadow-sm active:scale-95 transition";
+          btn.addEventListener("click", () => {
+            pinyinSearchInput.value += k;
+            searchByPinyin();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      renderKeys("kbTonedVowelsGrid", tonedVowels);
+      renderKeys("kbInitialsGrid", initials);
+      renderKeys("kbFinalsGrid", finals);
+
+      // 鍵盤分類切換
+      document.querySelectorAll(".kb-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.kbTab;
+          document.querySelectorAll(".kb-tab-btn").forEach(b => {
+            const active = b.dataset.kbTab === target;
+            b.className = active
+              ? "kb-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-100 text-sky-800"
+              : "kb-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200";
+          });
+          document.querySelectorAll(".kb-panel").forEach(panel => {
+            panel.classList.toggle("hidden", panel.id !== `kb-panel-${target}`);
+          });
+        });
+      });
+
+      // 聲調按鈕
+      document.querySelectorAll(".kb-tone-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyToneToLastSyllable(parseInt(btn.dataset.tone, 10));
+        });
+      });
+
+      document.getElementById("kbSpaceBtn").addEventListener("click", () => {
+        if (pinyinSearchInput.value && !pinyinSearchInput.value.endsWith(" ")) {
+          pinyinSearchInput.value += " ";
+          searchByPinyin();
+        }
+      });
+
+      document.getElementById("kbBackspaceBtn").addEventListener("click", () => {
+        pinyinSearchInput.value = pinyinSearchInput.value.slice(0, -1);
+        searchByPinyin();
+      });
+
+      document.getElementById("kbClearBtn").addEventListener("click", () => {
+        pinyinSearchInput.value = "";
+        searchByPinyin();
+      });
+
+      pinyinSearchInput.addEventListener("input", searchByPinyin);
+
+      pinyinSpeakBtn.addEventListener("click", () => {
+        if (!pinyinSearchInput.value.trim()) {
+          showToast("請先輸入拼音");
+          return;
+        }
+        if (!currentTopSpeakable) {
+          showToast("找不到對應發音字詞，請檢查拼音是否正確");
+          return;
+        }
+        stopAllAudio();
+        const seqId = activeSpeechId;
+        speakSimple(currentTopSpeakable, parseFloat(globalRateRange.value), seqId);
+      });
+    }
+
+    // =========================================================================
+    // 6. 分頁 4：詞語聽寫練習（自訂最多 10 個字／詞語）
+    // =========================================================================
+    const MAX_DICTATION_WORDS = 10;
+    let dictationWords = [];
+
+    let currentIndex = 0;
+    let isPlaying = false;
+    let isPaused = false;
+    let countdownTimer = null;
+    let dictationStepTimer = null;
+    let remainingSeconds = 10;
+
+    const dictationAddInput = document.getElementById("dictationAddInput");
+    const dictationAddBtn = document.getElementById("dictationAddBtn");
+    const dictationCountBadge = document.getElementById("dictationCountBadge");
+    const clearAllDictationBtn = document.getElementById("clearAllDictationBtn");
+    const progressLabel = document.getElementById("progressLabel");
+    const wordDisplay = document.getElementById("wordDisplay");
+    const pinyinDisplay = document.getElementById("pinyinDisplay");
+    const countdownBox = document.getElementById("countdownBox");
+    const progressBar = document.getElementById("progressBar");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const repeatBtn = document.getElementById("repeatBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const readingMode = document.getElementById("readingMode");
+    const pauseSelect = document.getElementById("pauseSelect");
+    const examModeToggle = document.getElementById("examModeToggle");
+    const wordListGrid = document.getElementById("wordListGrid");
+
+    function clearDictationTimers() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      if (dictationStepTimer) {
+        clearTimeout(dictationStepTimer);
+        dictationStepTimer = null;
+      }
+    }
+
+    function addDictationWord() {
+      const text = dictationAddInput.value.trim();
+      if (!text) {
+        showToast("請輸入字或詞語");
+        dictationAddInput.focus();
+        return;
+      }
+      if (dictationWords.length >= MAX_DICTATION_WORDS) {
+        showToast(`最多只可加入 ${MAX_DICTATION_WORDS} 個字或詞語`);
+        return;
+      }
+
+      const py = hasPinyinLib() ? window.pinyinPro.pinyin(text) : "";
+      dictationWords.push({
+        id: dictationWords.length + 1,
+        text,
+        pinyin: py
+      });
+
+      dictationAddInput.value = "";
+      dictationAddInput.focus();
+      updateDictationDisplay();
+    }
+
+    function removeDictationWord(idx) {
+      stopAllAudio();
+      isPlaying = false;
+      isPaused = false;
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = "⏸ 暫停";
+      startBtn.textContent = "▶ 開始播放";
+      progressBar.style.width = "0%";
+
+      dictationWords.splice(idx, 1);
+      dictationWords.forEach((item, i) => { item.id = i + 1; });
+
+      if (currentIndex >= dictationWords.length) {
+        currentIndex = Math.max(0, dictationWords.length - 1);
+      }
+      updateDictationDisplay();
+    }
+
+    function renderDictationList() {
+      const hide = examModeToggle.checked;
+      wordListGrid.innerHTML = "";
+
+      if (dictationWords.length === 0) {
+        wordListGrid.innerHTML = `<div class="col-span-full text-center py-6 text-sm text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">尚未加入任何詞語，請在上方輸入後按「＋ 加入」</div>`;
+        return;
+      }
+
+      dictationWords.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "relative p-2.5 pr-8 rounded-xl border text-center cursor-pointer transition " +
+          (idx === currentIndex ? "bg-sky-100 border-sky-500 font-bold" : "bg-slate-50 border-slate-200 hover:bg-slate-100");
+        div.innerHTML = `
+          <div class="text-sm">${item.id}. <span class="${hide ? "hidden-text" : ""}">${item.text}</span></div>
+          <div class="text-xs text-slate-500 mt-0.5 ${hide ? "hidden-text" : ""}">${item.pinyin || "—"}</div>
+          <button type="button" aria-label="刪除第 ${item.id} 題"
+            class="delete-word-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center text-xs font-bold transition">✕</button>
+        `;
+        div.addEventListener("click", () => {
+          currentIndex = idx;
+          playCurrentWord(false);
+        });
+        div.querySelector(".delete-word-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          removeDictationWord(idx);
+        });
+        wordListGrid.appendChild(div);
+      });
+    }
+
+    function updateDictationDisplay() {
+      const count = dictationWords.length;
+      dictationCountBadge.textContent = `${count} / ${MAX_DICTATION_WORDS} 題`;
+      dictationAddBtn.disabled = count >= MAX_DICTATION_WORDS;
+
+      if (count === 0) {
+        progressLabel.textContent = `尚未加入題目（最多 ${MAX_DICTATION_WORDS} 題）`;
+        wordDisplay.textContent = "—";
+        pinyinDisplay.textContent = "";
+        countdownBox.textContent = "請先在上方輸入並加入字詞";
+        progressBar.style.width = "0%";
+        startBtn.disabled = true;
+        prevBtn.disabled = true;
+        repeatBtn.disabled = true;
+        nextBtn.disabled = true;
+        pauseBtn.disabled = true;
+        renderDictationList();
+        return;
+      }
+
+      if (currentIndex >= count) currentIndex = count - 1;
+      const item = dictationWords[currentIndex];
+      const hide = examModeToggle.checked;
+
+      startBtn.disabled = false;
+      prevBtn.disabled = false;
+      repeatBtn.disabled = false;
+      nextBtn.disabled = false;
+
+      progressLabel.textContent = `第 ${item.id} 題 / 共 ${count} 題`;
+      wordDisplay.textContent = hide ? `第 ${item.id} 題` : item.text;
+      pinyinDisplay.textContent = hide ? "（已開啟考試模式）" : (item.pinyin || "");
+      if (!isPlaying && countdownBox.textContent === "請先在上方輸入並加入字詞") {
+        countdownBox.textContent = "按「開始播放」進行測驗";
+      }
+      renderDictationList();
+    }
+
+    function buildDictationSteps(item) {
+      const numStr = String(item.id);
+      const wordStr = item.text;
+      const mode = readingMode.value;
+
+      if (mode === "split") {
+        const chars = Array.from(wordStr);
+        const steps = [{ text: numStr, delayAfter: 650 }];
+        chars.forEach(ch => steps.push({ text: ch, delayAfter: 750 }));
+        if (chars.length > 1) {
+          steps.push({ text: wordStr, delayAfter: 0 });
+        }
+        return steps;
+      }
+      if (mode === "twice") {
+        return [
+          { text: numStr, delayAfter: 650 },
+          { text: wordStr, delayAfter: 1200 },
+          { text: wordStr, delayAfter: 0 }
+        ];
+      }
+      return [
+        { text: numStr, delayAfter: 650 },
+        { text: wordStr, delayAfter: 0 }
+      ];
+    }
+
+    function speakDictationSequence(steps, seqId, onAllDone) {
+      let idx = 0;
+      const rate = parseFloat(globalRateRange.value);
+      function next() {
+        if (seqId !== activeSpeechId || isPaused) return;
+        if (idx >= steps.length) {
+          if (onAllDone) onAllDone();
+          return;
+        }
+        const step = steps[idx++];
+        speakSimple(step.text, rate, seqId, () => {
+          if (seqId !== activeSpeechId || isPaused) return;
+          if (step.delayAfter > 0) {
+            dictationStepTimer = setTimeout(next, step.delayAfter);
+          } else {
+            next();
+          }
+        });
+      }
+      next();
+    }
+
+    function startCountdown() {
+      const totalSeconds = parseInt(pauseSelect.value, 10);
+      remainingSeconds = totalSeconds;
+      countdownBox.textContent = `停頓中：${remainingSeconds} 秒後播放下一題`;
+      progressBar.style.width = "100%";
+
+      countdownTimer = setInterval(() => {
+        if (isPaused) return;
+        remainingSeconds--;
+        progressBar.style.width = `${Math.max(0, (remainingSeconds / totalSeconds) * 100)}%`;
+
+        if (remainingSeconds > 0) {
+          countdownBox.textContent = `停頓中：${remainingSeconds} 秒後播放下一題`;
+        } else {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          if (currentIndex < dictationWords.length - 1) {
+            currentIndex++;
+            playCurrentWord(true);
+          } else {
+            finishQuiz();
+          }
+        }
+      }, 1000);
+    }
+
+    function playCurrentWord(autoContinue = true) {
+      if (dictationWords.length === 0) {
+        showToast("請先加入聽寫詞語");
+        return;
+      }
+      stopAllAudio();
+      isPlaying = autoContinue;
+      isPaused = false;
+      pauseBtn.disabled = !autoContinue;
+      pauseBtn.textContent = "⏸ 暫停";
+      startBtn.textContent = autoContinue ? "▶ 播放中..." : "▶ 繼續自動播放";
+      updateDictationDisplay();
+
+      const item = dictationWords[currentIndex];
+      const seqId = activeSpeechId;
+      countdownBox.textContent = readingMode.value === "split" ? "🔊 正在逐字慢讀..." : "🔊 正在朗讀...";
+      progressBar.style.width = "0%";
+
+      speakDictationSequence(buildDictationSteps(item), seqId, () => {
+        if (seqId !== activeSpeechId) return;
+        if (!autoContinue) {
+          countdownBox.textContent = "單題朗讀完成";
+          return;
+        }
+        if (isPlaying && !isPaused) startCountdown();
+      });
+    }
+
+    function finishQuiz() {
+      stopAllAudio();
+      isPlaying = false;
+      isPaused = false;
+      pauseBtn.disabled = true;
+      startBtn.textContent = "▶ 重新開始播放";
+      countdownBox.textContent = `✅ 全部 ${dictationWords.length} 題已播放完成！可取消「考試模式」對答案。`;
+      progressBar.style.width = "100%";
+    }
+
+    dictationAddBtn.addEventListener("click", addDictationWord);
+    dictationAddInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addDictationWord();
+      }
+    });
+
+    clearAllDictationBtn.addEventListener("click", () => {
+      stopAllAudio();
+      dictationWords = [];
+      currentIndex = 0;
+      isPlaying = false;
+      isPaused = false;
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = "⏸ 暫停";
+      startBtn.textContent = "▶ 開始播放";
+      progressBar.style.width = "0%";
+      updateDictationDisplay();
+    });
+
+    startBtn.addEventListener("click", () => {
+      if (dictationWords.length === 0) return showToast("請先加入聽寫詞語");
+      if (currentIndex >= dictationWords.length - 1 && !isPlaying && countdownBox.textContent.includes("完成")) {
+        currentIndex = 0;
+      }
+      playCurrentWord(true);
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (!isPlaying) return;
+      isPaused = !isPaused;
+      if (isPaused) {
+        activeSpeechId++;
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        pauseBtn.textContent = "▶ 繼續";
+        countdownBox.textContent = `已暫停（剩餘 ${remainingSeconds} 秒）`;
+      } else {
+        pauseBtn.textContent = "⏸ 暫停";
+        if (countdownTimer) {
+          countdownBox.textContent = `停頓中：${remainingSeconds} 秒後播放下一題`;
+        } else {
+          playCurrentWord(true);
+        }
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) { currentIndex--; playCurrentWord(isPlaying); }
+    });
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < dictationWords.length - 1) { currentIndex++; playCurrentWord(isPlaying); }
+    });
+    repeatBtn.addEventListener("click", () => {
+      if (dictationWords.length > 0) playCurrentWord(isPlaying);
+    });
+    resetBtn.addEventListener("click", () => {
+      stopAllAudio();
+      currentIndex = 0;
+      isPlaying = false;
+      isPaused = false;
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = "⏸ 暫停";
+      startBtn.textContent = "▶ 開始播放";
+      progressBar.style.width = "0%";
+      countdownBox.textContent = dictationWords.length > 0 ? "按「開始播放」進行測驗" : "請先在上方輸入並加入字詞";
+      updateDictationDisplay();
+    });
+    examModeToggle.addEventListener("change", updateDictationDisplay);
+
+    // =========================================================================
+    // 7. 頁面初始化
+    // =========================================================================
+    window.addEventListener("load", () => {
+      buildPinyinIndex();
+      initPinyinKeyboard();
+      renderWordAnalysis();
+      renderArticlePreview();
+      updateDictationDisplay();
+    });
+  </script>
+</body>
+</html>
