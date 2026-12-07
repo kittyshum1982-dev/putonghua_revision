@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>普通話讀音及拼音教學網</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -87,27 +88,31 @@
             class="w-40 sm:w-64 accent-sky-600 cursor-pointer" />
         </div>
         <p class="text-xs text-slate-500 leading-relaxed">
-          提示：手機最慢語速通常鎖定在 0.50x，建議用「逐字慢讀」。如 iPhone 選 Tingting 仍讀成廣東話，請在手機「設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文（中國大陸）」下載 Tingting，或改選清單內其他普通話／國語語音。
+          預設使用「線上標準普通話」，確保手機穩定發出標準普通話而不誤讀廣東話；如需切換廣東話，可於上方選單選擇。
         </p>
       </div>
 
-      <!-- 四大功能分頁列 -->
-      <nav class="mt-3 grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-2xl" role="tablist">
+      <!-- 五大功能分頁列 -->
+      <nav class="mt-3 grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-2xl" role="tablist">
         <button type="button" data-tab="word"
-          class="tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-sky-700 shadow-sm">
+          class="tab-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-bold transition bg-white text-sky-700 shadow-sm">
           字詞讀音
         </button>
         <button type="button" data-tab="article"
-          class="tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          class="tab-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
           文章朗讀
         </button>
         <button type="button" data-tab="pinyin"
-          class="tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          class="tab-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
           拼音查字
         </button>
         <button type="button" data-tab="dictation"
-          class="tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          class="tab-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
           詞語聽寫
+        </button>
+        <button type="button" data-tab="yibu"
+          class="tab-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          一不變調
         </button>
       </nav>
     </div>
@@ -406,6 +411,114 @@
       </div>
     </section>
 
+    <!-- ==================== 分頁 5：「一、不」變調發聲遊戲 ==================== -->
+    <section id="tab-yibu" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <!-- 標題與規則小抄開關 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">「一」和「不」變調大挑戰</h2>
+            <p class="text-xs text-slate-500">聽讀音、看後面的字，選出正確聲調或輕聲！</p>
+          </div>
+          <button id="toggleYiBuRulesBtn" type="button"
+            class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition active:scale-95">
+            📖 變調口訣
+          </button>
+        </div>
+
+        <!-- 可收合的「一、不」變調小口訣 -->
+        <div id="yiBuRulesPanel" class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm space-y-2.5 text-slate-700 leading-relaxed">
+          <div class="font-bold text-amber-900">📌「一」(本調 yī) 變調規則：</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><b>讀第一聲 (yī)</b>：單獨用、在詞尾、數字或序數（如：第一、十一、專一）。</li>
+            <li><b>讀第二聲 (yí)</b>：後面是<b>第四聲</b>字時（如：一個、一定、一樣）。</li>
+            <li><b>讀第四聲 (yì)</b>：後面是<b>第一、二、三聲</b>字時（如：一天、一年、一起）。</li>
+            <li><b>讀輕聲 (yi)</b>：夾在重疊動詞中間（如：看一看、試一試、想一想）。</li>
+          </ul>
+          <div class="font-bold text-amber-900 pt-1">📌「不」(本調 bù) 變調規則：</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><b>讀第四聲 (bù)</b>：單獨用、詞尾，或後面是<b>第一、二、三聲</b>字（如：不多、不行、不好）。</li>
+            <li><b>讀第二聲 (bú)</b>：後面是<b>第四聲</b>字時（如：不是、不要、不會、不錯）。</li>
+            <li><b>讀輕聲 (bu)</b>：夾在重疊詞中間或「動＋不＋結果」中（如：好不好、看不見、聽不懂）。</li>
+          </ul>
+        </div>
+
+        <!-- 練習範圍篩選與計分列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-yibu-mode="all" class="yibu-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition">全部練習</button>
+            <button type="button" data-yibu-mode="yi" class="yibu-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">只練「一」</button>
+            <button type="button" data-yibu-mode="bu" class="yibu-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">只練「不」</button>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-bold">
+            <span class="text-slate-500">進度：<span id="yiBuProgressText" class="text-slate-800">1 / 20</span></span>
+            <span class="text-amber-600">⭐ 得分：<span id="yiBuScoreText">0</span></span>
+          </div>
+        </div>
+
+        <!-- 遊戲進行畫面 -->
+        <div id="yiBuGameBoard" class="space-y-4">
+          <!-- 題目展示卡 -->
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-6 text-center space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span id="yiBuPromptBadge" class="px-2.5 py-1 rounded-full bg-white border border-sky-200 font-bold text-sky-700">找出「一」的讀音</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-slate-600">
+                <input type="checkbox" id="yiBuAutoSpeakToggle" checked class="w-4 h-4 accent-sky-600" />
+                自動讀題
+              </label>
+            </div>
+
+            <!-- 詞語大字（目標「一」或「不」會高亮） -->
+            <div id="yiBuWordDisplay" class="text-4xl sm:text-5xl font-bold text-slate-900 tracking-widest py-2"></div>
+
+            <!-- 聽發音按鈕 -->
+            <div class="flex justify-center gap-2 pt-1">
+              <button id="yiBuSpeakBtn" type="button"
+                class="px-5 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-sm transition active:scale-95">
+                🔊 聽讀音
+              </button>
+              <button id="yiBuSlowSpeakBtn" type="button"
+                class="px-4 py-2.5 rounded-2xl bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-sm transition active:scale-95">
+                🐢 慢速再聽
+              </button>
+            </div>
+          </div>
+
+          <!-- 聲調選項按鈕區 -->
+          <div id="yiBuOptionsGrid" class="grid grid-cols-2 gap-2.5"></div>
+
+          <!-- 答題回饋與解析卡片 -->
+          <div id="yiBuFeedbackBox" class="hidden p-4 rounded-2xl border text-sm space-y-2">
+            <div id="yiBuFeedbackTitle" class="font-bold text-base"></div>
+            <div id="yiBuFeedbackPinyin" class="text-sky-700 font-bold tracking-wide"></div>
+            <p id="yiBuFeedbackExplain" class="text-slate-700 leading-relaxed"></p>
+            <div class="pt-1">
+              <button id="yiBuNextBtn" type="button"
+                class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base shadow-sm transition active:scale-95">
+                下一題 ➡
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 回合結算畫面 -->
+        <div id="yiBuResultBoard" class="hidden bg-sky-50 border-2 border-sky-200 rounded-3xl p-6 text-center space-y-4">
+          <div class="text-4xl">🎉</div>
+          <h3 class="text-xl font-bold text-slate-900">挑戰完成！</h3>
+          <div id="yiBuFinalScore" class="text-3xl font-extrabold text-sky-700"></div>
+          <p id="yiBuFinalMsg" class="text-sm text-slate-600"></p>
+          <div id="yiBuWrongReview" class="hidden text-left bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
+            <div class="text-xs font-bold text-rose-600">再溫習一下答錯的詞語（點擊發聲）：</div>
+            <div id="yiBuWrongList" class="flex flex-wrap gap-2"></div>
+          </div>
+          <button id="yiBuRestartBtn" type="button"
+            class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base shadow-sm transition active:scale-95">
+            🔄 再玩一局（隨機出題）
+          </button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -416,6 +529,8 @@
     let activeSpeechId = 0; // 用於避免重疊朗讀或過期 callback
     let toastTimer = null;
     let splitWordTimer = null;
+    const cloudAudio = new Audio(); // 重用單一 Audio 物件，確保手機連續朗讀順暢
+    cloudAudio.preload = "auto";
 
     const toastBox = document.getElementById("toastBox");
     const toggleVoicePanelBtn = document.getElementById("toggleVoicePanelBtn");
@@ -426,136 +541,27 @@
     const globalRateVal = document.getElementById("globalRateVal");
 
     /**
-     * 判斷是否為廣東話語音
+     * 檢查拼音庫是否已成功載入
      */
-    function isCantoneseVoice(v) {
-      const lang = (v.lang || "").toLowerCase().replace("_", "-");
-      const name = (v.name || "").toLowerCase();
-      return lang.includes("zh-hk") || lang.startsWith("yue") ||
-             name.includes("cantonese") || name.includes("粵") ||
-             name.includes("粤") || name.includes("香港") || name.includes("sinji");
+    function hasPinyinLib() {
+      return !!(window.pinyinPro && typeof window.pinyinPro.pinyin === "function");
     }
 
     /**
-     * 判斷是否為普通話／國語語音
+     * 顯示底部輕量提示訊息（取代 alert）
      */
-    function isMandarinVoice(v) {
-      if (isCantoneseVoice(v)) return false;
-      const lang = (v.lang || "").toLowerCase().replace("_", "-");
-      const name = (v.name || "").toLowerCase();
-      return lang.includes("zh-cn") || lang.includes("cmn") ||
-             lang.includes("zh-sg") || lang.includes("zh-tw") ||
-             lang === "zh" || name.includes("普通话") ||
-             name.includes("mandarin") || name.includes("tingting") ||
-             name.includes("meijia") || name.includes("國語") || name.includes("国语");
+    function showToast(msg) {
+      if (!toastBox) return;
+      toastBox.textContent = msg;
+      toastBox.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBox.classList.add("hidden");
+      }, 2600);
     }
 
     /**
-     * 載入系統語音並分為「普通話 / 國語」與「廣東話」兩組
-     * 使用 voiceURI 作為選項值，避免 iOS Safari 物件參考失效而跳回系統預設廣東話
-     */
-    function loadVoices() {
-      if (!("speechSynthesis" in window)) return;
-      const allVoices = window.speechSynthesis.getVoices() || [];
-      const prevSelected = globalVoiceSelect.value;
-
-      const mandarinVoices = allVoices.filter(isMandarinVoice);
-      const cantoneseVoices = allVoices.filter(isCantoneseVoice);
-      voices = [...mandarinVoices, ...cantoneseVoices];
-
-      // 普通話排序：優先 zh-CN / cmn-Hans（如 Tingting、Google 普通话、Xiaoxiao），其次 zh-TW
-      mandarinVoices.sort((a, b) => {
-        const score = (v) => {
-          const lang = (v.lang || "").toLowerCase().replace("_", "-");
-          const name = (v.name || "").toLowerCase();
-          if (lang.includes("zh-cn") || lang.includes("cmn-hans")) {
-            if (name.includes("tingting") || name.includes("google") || name.includes("xiaoxiao")) return 0;
-            return 1;
-          }
-          if (lang.includes("zh-sg")) return 2;
-          return 3;
-        };
-        return score(a) - score(b);
-      });
-
-      globalVoiceSelect.innerHTML = "";
-
-      // 分組 1：普通話 / 國語
-      const mandarinGroup = document.createElement("optgroup");
-      mandarinGroup.label = "普通話 / 國語 (Mandarin)";
-      if (mandarinVoices.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "DEFAULT_ZH_CN";
-        opt.textContent = "系統預設普通話 (zh-CN)";
-        mandarinGroup.appendChild(opt);
-      } else {
-        mandarinVoices.forEach(v => {
-          const opt = document.createElement("option");
-          opt.value = v.voiceURI;
-          opt.textContent = `${v.name} (${v.lang})`;
-          mandarinGroup.appendChild(opt);
-        });
-      }
-      globalVoiceSelect.appendChild(mandarinGroup);
-
-      // 分組 2：廣東話
-      const cantoneseGroup = document.createElement("optgroup");
-      cantoneseGroup.label = "廣東話 (Cantonese)";
-      if (cantoneseVoices.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "DEFAULT_ZH_HK";
-        opt.textContent = "系統預設廣東話 (zh-HK)";
-        cantoneseGroup.appendChild(opt);
-      } else {
-        cantoneseVoices.forEach(v => {
-          const opt = document.createElement("option");
-          opt.value = v.voiceURI;
-          opt.textContent = `${v.name} (${v.lang})`;
-          cantoneseGroup.appendChild(opt);
-        });
-      }
-      globalVoiceSelect.appendChild(cantoneseGroup);
-
-      // 若之前已有手動選擇且仍存在於清單中，則保留該選項；否則預設選第一個普通話語音
-      const validValues = Array.from(globalVoiceSelect.options).map(o => o.value);
-      if (prevSelected && validValues.includes(prevSelected)) {
-        globalVoiceSelect.value = prevSelected;
-      } else if (globalVoiceSelect.options.length > 0) {
-        globalVoiceSelect.selectedIndex = 0;
-      }
-    }
-
-    if ("speechSynthesis" in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-
-    toggleVoicePanelBtn.addEventListener("click", () => {
-      globalVoicePanel.classList.toggle("hidden");
-    });
-
-    testVoiceBtn.addEventListener("click", () => {
-      stopAllAudio();
-      const seqId = activeSpeechId;
-      const selectedURI = globalVoiceSelect.value;
-      const freshVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-      const matched = freshVoices.find(v => v.voiceURI === selectedURI);
-      const isCanto = selectedURI === "DEFAULT_ZH_HK" || (matched && isCantoneseVoice(matched));
-      const sample = isCanto ? "你好，而家係廣東話發音測試。" : "你好，现在是普通话发音测试。";
-      speakSimple(sample, parseFloat(globalRateRange.value), seqId);
-    });
-
-    globalRateRange.addEventListener("input", () => {
-      const val = parseFloat(globalRateRange.value).toFixed(2);
-      globalRateVal.textContent = val;
-      wordRateRange.value = val;
-      wordRateVal.textContent = val;
-      articleRateRange.value = val;
-      articleRateVal.textContent = val;
-    });
-
-    /**
-     * 停止所有正在執行的語音與計時器
+     * 停止所有進行中的語音、雲端音訊及倒數計時器
      */
     function stopAllAudio() {
       activeSpeechId++;
@@ -563,46 +569,230 @@
         clearTimeout(splitWordTimer);
         splitWordTimer = null;
       }
-      if (typeof clearDictationTimers === "function") clearDictationTimers();
-      if (typeof resetArticleReadingState === "function") resetArticleReadingState(false);
+      if (typeof clearDictationTimers === "function") {
+        clearDictationTimers();
+      }
+      try {
+        cloudAudio.pause();
+        cloudAudio.onended = null;
+        cloudAudio.onerror = null;
+      } catch (err) {
+        // 忽略停止音訊錯誤
+      }
       if ("speechSynthesis" in window) {
         try {
           window.speechSynthesis.cancel();
         } catch (err) {
-          console.error("語音停止失敗:", err);
+          // 忽略語音停止錯誤
         }
       }
     }
 
     /**
-     * 朗讀單段文字（即時從系統取得最新 voice 物件並對齊 utter.lang，避免跳回廣東話）
+     * 判斷是否為廣東話語音
      */
-    function speakSimple(text, rate, seqId, onDone) {
+    function isCantoneseVoice(v) {
+      const lang = (v.lang || "").toLowerCase();
+      const name = (v.name || "").toLowerCase();
+      return (
+        lang.includes("zh-hk") ||
+        lang.includes("zh_hk") ||
+        lang.includes("yue") ||
+        name.includes("cantonese") ||
+        name.includes("hong kong") ||
+        name.includes("粵") ||
+        name.includes("粤") ||
+        name.includes("香港") ||
+        name.includes("sinji") ||
+        name.includes("sin-ji")
+      );
+    }
+
+    /**
+     * 判斷是否為普通話／國語語音
+     */
+    function isMandarinVoice(v) {
+      if (isCantoneseVoice(v)) return false;
+      const lang = (v.lang || "").toLowerCase();
+      const name = (v.name || "").toLowerCase();
+      return (
+        lang.includes("zh-cn") ||
+        lang.includes("zh_cn") ||
+        lang.includes("zh-tw") ||
+        lang.includes("zh_tw") ||
+        lang.includes("cmn") ||
+        name.includes("mandarin") ||
+        name.includes("普通话") ||
+        name.includes("普通話") ||
+        name.includes("tingting") ||
+        name.includes("ting-ting") ||
+        name.includes("meijia")
+      );
+    }
+
+    /**
+     * 載入並分類語音選項（預設選用線上標準普通話）
+     */
+    function loadVoices() {
+      if (!globalVoiceSelect) return;
+      const previousVal = globalVoiceSelect.value;
+      const allVoices = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
+      voices = allVoices;
+
+      const mandarinVoices = allVoices.filter(isMandarinVoice).sort((a, b) => {
+        const aCN = (a.lang || "").toLowerCase().includes("cn") ? 0 : 1;
+        const bCN = (b.lang || "").toLowerCase().includes("cn") ? 0 : 1;
+        return aCN - bCN;
+      });
+      const cantoneseVoices = allVoices.filter(isCantoneseVoice);
+
+      globalVoiceSelect.innerHTML = "";
+
+      const cloudGroup = document.createElement("optgroup");
+      cloudGroup.label = "推薦（跨裝置標準發音）";
+      const cloudOpt = document.createElement("option");
+      cloudOpt.value = "CLOUD_MANDARIN";
+      cloudOpt.textContent = "☁️ 線上標準普通話（推薦）";
+      cloudGroup.appendChild(cloudOpt);
+      globalVoiceSelect.appendChild(cloudGroup);
+
+      const manGroup = document.createElement("optgroup");
+      manGroup.label = "裝置內建普通話 / 國語";
+      if (mandarinVoices.length > 0) {
+        mandarinVoices.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          manGroup.appendChild(opt);
+        });
+      } else {
+        const opt = document.createElement("option");
+        opt.value = "DEFAULT_ZH_CN";
+        opt.textContent = "系統預設普通話 (zh-CN)";
+        manGroup.appendChild(opt);
+      }
+      globalVoiceSelect.appendChild(manGroup);
+
+      const canGroup = document.createElement("optgroup");
+      canGroup.label = "廣東話 (Cantonese)";
+      if (cantoneseVoices.length > 0) {
+        cantoneseVoices.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          canGroup.appendChild(opt);
+        });
+      } else {
+        const opt = document.createElement("option");
+        opt.value = "DEFAULT_ZH_HK";
+        opt.textContent = "系統預設廣東話 (zh-HK)";
+        canGroup.appendChild(opt);
+      }
+      globalVoiceSelect.appendChild(canGroup);
+
+      if (previousVal && Array.from(globalVoiceSelect.options).some(o => o.value === previousVal)) {
+        globalVoiceSelect.value = previousVal;
+      } else {
+        globalVoiceSelect.value = "CLOUD_MANDARIN";
+      }
+    }
+
+    toggleVoicePanelBtn.addEventListener("click", () => {
+      globalVoicePanel.classList.toggle("hidden");
+    });
+
+    globalRateRange.addEventListener("input", () => {
+      globalRateVal.textContent = parseFloat(globalRateRange.value).toFixed(2);
+    });
+
+    testVoiceBtn.addEventListener("click", () => {
+      stopAllAudio();
+      const seqId = activeSpeechId;
+      speakSimple("你好，普通話發音測試", parseFloat(globalRateRange.value), seqId);
+    });
+
+    loadVoices();
+    if ("speechSynthesis" in window && speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    /**
+     * 將常見繁體字轉為簡體字（僅供線上普通話語音引擎使用，畫面顯示維持繁體）
+     * 避免雲端普通話引擎因繁體字而回傳錯誤並退回手機廣東話
+     */
+    const TRAD_TO_SIMP_MAP = {
+      "專": "专", "統": "统", "個": "个", "樣": "样", "塊": "块", "對": "对",
+      "雙": "双", "試": "试", "聽": "听", "該": "该", "會": "会", "錯": "错",
+      "見": "见", "來": "来", "買": "买", "點": "点", "節": "节", "誠": "诚",
+      "寫": "写", "語": "语", "說": "说", "學": "学", "這": "这", "們": "们",
+      "為": "为", "國": "国", "時": "时", "還": "还", "進": "进", "開": "开",
+      "從": "从", "實": "实", "無": "无", "長": "长", "機": "机", "關": "关",
+      "業": "业", "將": "将", "兩": "两", "間": "间", "問": "问", "並": "并",
+      "應": "应", "頭": "头", "體": "体", "話": "话", "過": "过", "發": "发",
+      "後": "后", "裡": "里", "經": "经", "麼": "么", "現": "现", "當": "当",
+      "沒": "没", "動": "动", "變": "变", "總": "总", "電": "电", "數": "数",
+      "報": "报", "結": "结", "護": "护", "興": "兴", "熱": "热", "讓": "让",
+      "識": "识", "帶": "带", "運": "运", "飛": "飞", "風": "风", "車": "车",
+      "親": "亲", "辦": "办", "遠": "远", "單": "单", "愛": "爱", "備": "备",
+      "連": "连", "調": "调", "團": "团", "華": "华", "離": "离", "請": "请",
+      "復": "复", "線": "线", "斷": "断", "滿": "满", "視": "视", "嗎": "吗",
+      "輕": "轻", "裝": "装", "廣": "广", "顯": "显", "談": "谈", "圖": "图",
+      "醫": "医", "費": "费", "號": "号", "週": "周", "較": "较", "選": "选",
+      "響": "响", "雖": "虽", "參": "参", "眾": "众", "補": "补", "讀": "读",
+      "練": "练", "習": "习", "題": "题", "聲": "声", "韻": "韵", "詞": "词",
+      "鐘": "钟", "錶": "表", "傘": "伞", "鑰": "钥", "錢": "钱", "麵": "面",
+      "餅": "饼", "乾": "干", "貓": "猫", "鳥": "鸟", "師": "师", "館": "馆",
+      "場": "场", "園": "园", "鐵": "铁", "腦": "脑", "樂": "乐", "畫": "画",
+      "閱": "阅", "麗": "丽", "淨": "净", "齊": "齐", "靜": "静", "鬧": "闹",
+      "簡": "简", "難": "难", "幫": "帮", "環": "环", "約": "约", "遊": "游",
+      "臉": "脸", "飯": "饭", "掃": "扫", "購": "购", "禮": "礼", "謙": "谦",
+      "虛": "虚", "認": "认", "細": "细", "傷": "伤", "氣": "气", "緊": "紧",
+      "張": "张", "聰": "聪", "潑": "泼", "豐": "丰", "陽": "阳", "雲": "云",
+      "樹": "树", "葉": "叶", "蘋": "苹", "蘿": "萝", "蔔": "卜", "雞": "鸡",
+      "魚": "鱼", "鴨": "鸭", "豬": "猪", "馬": "马", "獅": "狮", "龍": "龙",
+      "鳳": "凤", "褲": "裤", "襪": "袜", "書": "书", "鉛": "铅", "課": "课",
+      "績": "绩", "醫": "医", "銀": "银", "計": "计", "輪": "轮", "紅": "红",
+      "綠": "绿", "燈": "灯", "條": "条", "藍": "蓝", "黃": "黄", "顏": "颜"
+    };
+
+    function toCloudMandarinText(text) {
+      return Array.from(text).map(ch => TRAD_TO_SIMP_MAP[ch] || ch).join("");
+    }
+
+    /**
+     * 使用裝置內建 Web Speech API 朗讀
+     */
+    function speakWithWebSpeech(text, rate, seqId, onDone, forceLang) {
       if (!("speechSynthesis" in window)) {
         showToast("此瀏覽器不支援語音朗讀功能");
         if (onDone) onDone();
         return;
       }
-      if (!text || !text.trim()) {
-        if (onDone) onDone();
-        return;
-      }
 
       try {
-        // 僅在正在朗讀或佇列未空時才呼叫 cancel，避免部分 iOS 版本重設語音
         if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
           window.speechSynthesis.cancel();
         }
 
+        const freshVoices = window.speechSynthesis.getVoices() || [];
+        const selectedURI = globalVoiceSelect.value;
         const utter = new SpeechSynthesisUtterance(text);
         utter.rate = Math.max(0.5, Math.min(1.5, rate || 0.65));
         utter.pitch = 1.0;
 
-        // 每次發聲前即時重新抓一次語音列表，確保 voice 物件有效
-        const freshVoices = window.speechSynthesis.getVoices() || [];
-        const selectedURI = globalVoiceSelect.value;
-
-        if (selectedURI === "DEFAULT_ZH_HK") {
+        if (forceLang === "zh-CN") {
+          // 強制尋找真正的普通話語音，避免香港系統在沒有指定 voice 時退回廣東話
+          const mandarinFallback = freshVoices.find(isMandarinVoice);
+          if (!mandarinFallback) {
+            showToast("線上普通話連線不穩，請再按一次「聽讀音」");
+            if (onDone) onDone();
+            return;
+          }
+          utter.voice = mandarinFallback;
+          utter.lang = (mandarinFallback.lang || "zh-CN").replace("_", "-");
+        } else if (forceLang) {
+          utter.lang = forceLang;
+        } else if (selectedURI === "DEFAULT_ZH_HK") {
           utter.lang = "zh-HK";
         } else if (selectedURI === "DEFAULT_ZH_CN" || !selectedURI) {
           utter.lang = "zh-CN";
@@ -610,7 +800,6 @@
           const matchedVoice = freshVoices.find(v => v.voiceURI === selectedURI);
           if (matchedVoice) {
             utter.voice = matchedVoice;
-            // 必須將 utter.lang 對齊所選語音的語言代碼（如 zh-CN 或 zh-HK）
             utter.lang = (matchedVoice.lang || "zh-CN").replace("_", "-");
           } else {
             utter.lang = "zh-CN";
@@ -632,6 +821,82 @@
       }
     }
 
+    /**
+     * 依序嘗試多個線上標準普通話音訊來源，避免偶發連線失敗就退回廣東話
+     */
+    function playCloudMandarinUrls(urls, idx, fallbackText, safeRate, seqId, onDone) {
+      if (seqId !== activeSpeechId) return;
+      if (idx >= urls.length) {
+        speakWithWebSpeech(fallbackText, safeRate, seqId, onDone, "zh-CN");
+        return;
+      }
+
+      try {
+        cloudAudio.pause();
+        cloudAudio.onended = null;
+        cloudAudio.onerror = null;
+        cloudAudio.onloadedmetadata = null;
+        cloudAudio.onplay = null;
+
+        cloudAudio.src = urls[idx];
+        cloudAudio.playbackRate = safeRate;
+
+        // iOS Safari 切換 src 後會重設語速，於載入與播放時再次鎖定
+        cloudAudio.onloadedmetadata = () => {
+          cloudAudio.playbackRate = safeRate;
+        };
+        cloudAudio.onplay = () => {
+          cloudAudio.playbackRate = safeRate;
+        };
+        cloudAudio.onended = () => {
+          if (seqId === activeSpeechId && onDone) onDone();
+        };
+        cloudAudio.onerror = () => {
+          if (seqId !== activeSpeechId) return;
+          playCloudMandarinUrls(urls, idx + 1, fallbackText, safeRate, seqId, onDone);
+        };
+
+        const playPromise = cloudAudio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch((err) => {
+            if (seqId !== activeSpeechId) return;
+            // 切換題目造成的中斷屬正常現象，不應觸發備援語音
+            if (err && err.name === "AbortError") return;
+            playCloudMandarinUrls(urls, idx + 1, fallbackText, safeRate, seqId, onDone);
+          });
+        }
+      } catch (err) {
+        if (seqId !== activeSpeechId) return;
+        playCloudMandarinUrls(urls, idx + 1, fallbackText, safeRate, seqId, onDone);
+      }
+    }
+
+    /**
+     * 朗讀單段文字：預設走雙重線上標準普通話音訊，失敗時才安全退回裝置普通話
+     */
+    function speakSimple(text, rate, seqId, onDone) {
+      if (!text || !text.trim()) {
+        if (onDone) onDone();
+        return;
+      }
+
+      const safeRate = Math.max(0.5, Math.min(1.5, rate || 0.65));
+      const selectedURI = globalVoiceSelect.value || "CLOUD_MANDARIN";
+
+      if (selectedURI === "CLOUD_MANDARIN") {
+        const cloudText = toCloudMandarinText(text.trim());
+        const encoded = encodeURIComponent(cloudText);
+        const cloudUrls = [
+          `https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`,
+          `https://fanyi.baidu.com/gettts?lan=zh&text=${encoded}&spd=3&source=web`
+        ];
+        playCloudMandarinUrls(cloudUrls, 0, cloudText, safeRate, seqId, onDone);
+        return;
+      }
+
+      speakWithWebSpeech(text, safeRate, seqId, onDone);
+    }
+
     // =========================================================================
     // 2. 分頁切換控制
     // =========================================================================
@@ -646,8 +911,8 @@
         tabBtns.forEach(b => {
           const active = b.dataset.tab === target;
           b.className = active
-            ? "tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-sky-700 shadow-sm"
-            : "tab-btn py-2.5 px-1 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+            ? "tab-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-bold transition bg-white text-sky-700 shadow-sm"
+            : "tab-btn py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
         });
 
         tabPanels.forEach(panel => {
@@ -1610,15 +1875,344 @@
     examModeToggle.addEventListener("change", updateDictationDisplay);
 
     // =========================================================================
-    // 7. 頁面初始化
+    // 7. 分頁 5：「一、不」變調發聲遊戲
     // =========================================================================
-    window.addEventListener("load", () => {
-      buildPinyinIndex();
-      initPinyinKeyboard();
-      renderWordAnalysis();
-      renderArticlePreview();
-      updateDictationDisplay();
-    });
+    const YIBU_QUESTION_BANK = [
+      // 「一」讀第一聲 (yī)：單獨用、詞尾、序數、數字
+      { word: "第一", target: "一", answer: "1", pinyin: "dì yī", explain: "「第一」是序數（排次序），「一」保持本調讀第一聲 (yī)。" },
+      { word: "十一", target: "一", answer: "1", pinyin: "shí yī", explain: "「一」在數字詞尾時，保持本調讀第一聲 (yī)。" },
+      { word: "一二三", target: "一", answer: "1", pinyin: "yī èr sān", explain: "數數字時，「一」保持本調讀第一聲 (yī)。" },
+      { word: "專一", target: "一", answer: "1", pinyin: "zhuān yī", explain: "「一」在詞語結尾時，保持本調讀第一聲 (yī)。" },
+      { word: "統一", target: "一", answer: "1", pinyin: "tǒng yī", explain: "「一」在詞語結尾時，保持本調讀第一聲 (yī)。" },
+      { word: "初一", target: "一", answer: "1", pinyin: "chū yī", explain: "「初一」表示次序與日期，「一」保持本調讀第一聲 (yī)。" },
+
+      // 「一」讀第二聲 (yí)：後面跟第四聲字
+      { word: "一個", target: "一", answer: "2", pinyin: "yí gè", explain: "後面的「個 (gè)」是第四聲，所以「一」變讀第二聲 (yí)。" },
+      { word: "一定", target: "一", answer: "2", pinyin: "yí dìng", explain: "後面的「定 (dìng)」是第四聲，所以「一」變讀第二聲 (yí)。" },
+      { word: "一樣", target: "一", answer: "2", pinyin: "yí yàng", explain: "後面的「樣 (yàng)」是第四聲，所以「一」變讀第二聲 (yí)。" },
+      { word: "一次", target: "一", answer: "2", pinyin: "yí cì", explain: "後面的「次 (cì)」是第四聲，所以「一」變讀第二聲 (yí)。" },
+      { word: "一半", target: "一", answer: "2", pinyin: "yí bàn", explain: "後面的「半 (bàn)」是第四聲，所以「一」變讀第二聲 (yí)。" },
+      { word: "一塊", target: "一", answer: "2", pinyin: "yí kuài", explain: "後面的「塊 (kuài)」是第四聲，所以「一」變讀第二聲 (yí)。" },
+      { word: "一對", target: "一", answer: "2", pinyin: "yí duì", explain: "後面的「對 (duì)」是第四聲，所以「一」變讀第二聲 (yí)。" },
+
+      // 「一」讀第四聲 (yì)：後面跟第一、二、三聲字
+      { word: "一天", target: "一", answer: "4", pinyin: "yì tiān", explain: "後面的「天 (tiān)」是第一聲，所以「一」變讀第四聲 (yì)。" },
+      { word: "一年", target: "一", answer: "4", pinyin: "yì nián", explain: "後面的「年 (nián)」是第二聲，所以「一」變讀第四聲 (yì)。" },
+      { word: "一起", target: "一", answer: "4", pinyin: "yì qǐ", explain: "後面的「起 (qǐ)」是第三聲，所以「一」變讀第四聲 (yì)。" },
+      { word: "一直", target: "一", answer: "4", pinyin: "yì zhí", explain: "後面的「直 (zhí)」是第二聲，所以「一」變讀第四聲 (yì)。" },
+      { word: "一般", target: "一", answer: "4", pinyin: "yì bān", explain: "後面的「般 (bān)」是第一聲，所以「一」變讀第四聲 (yì)。" },
+      { word: "一百", target: "一", answer: "4", pinyin: "yì bǎi", explain: "後面的「百 (bǎi)」是第三聲，所以「一」變讀第四聲 (yì)。" },
+      { word: "一雙", target: "一", answer: "4", pinyin: "yì shuāng", explain: "後面的「雙 (shuāng)」是第一聲，所以「一」變讀第四聲 (yì)。" },
+
+      // 「一」讀輕聲 (yi)：夾在重疊動詞中間
+      { word: "看一看", target: "一", answer: "0", pinyin: "kàn yi kàn", explain: "「一」夾在重疊動詞「看一看」中間，要讀輕聲 (yi)。" },
+      { word: "試一試", target: "一", answer: "0", pinyin: "shì yi shì", explain: "「一」夾在重疊動詞「試一試」中間，要讀輕聲 (yi)。" },
+      { word: "想一想", target: "一", answer: "0", pinyin: "xiǎng yi xiǎng", explain: "「一」夾在重疊動詞「想一想」中間，要讀輕聲 (yi)。" },
+      { word: "聽一聽", target: "一", answer: "0", pinyin: "tīng yi tīng", explain: "「一」夾在重疊動詞「聽一聽」中間，要讀輕聲 (yi)。" },
+      { word: "笑一笑", target: "一", answer: "0", pinyin: "xiào yi xiào", explain: "「一」夾在重疊動詞「笑一笑」中間，要讀輕聲 (yi)。" },
+      { word: "等一等", target: "一", answer: "0", pinyin: "děng yi děng", explain: "「一」夾在重疊動詞「等一等」中間，要讀輕聲 (yi)。" },
+
+      // 「不」讀第四聲 (bù)：單獨用、詞尾、或後面跟第一、二、三聲字
+      { word: "不多", target: "不", answer: "4", pinyin: "bù duō", explain: "後面的「多 (duō)」是第一聲，「不」保持本調讀第四聲 (bù)。" },
+      { word: "不行", target: "不", answer: "4", pinyin: "bù xíng", explain: "後面的「行 (xíng)」是第二聲，「不」保持本調讀第四聲 (bù)。" },
+      { word: "不好", target: "不", answer: "4", pinyin: "bù hǎo", explain: "後面的「好 (hǎo)」是第三聲，「不」保持本調讀第四聲 (bù)。" },
+      { word: "不來", target: "不", answer: "4", pinyin: "bù lái", explain: "後面的「來 (lái)」是第二聲，「不」保持本調讀第四聲 (bù)。" },
+      { word: "不想", target: "不", answer: "4", pinyin: "bù xiǎng", explain: "後面的「想 (xiǎng)」是第三聲，「不」保持本調讀第四聲 (bù)。" },
+      { word: "偏不", target: "不", answer: "4", pinyin: "piān bù", explain: "「不」在詞語結尾時，保持本調讀第四聲 (bù)。" },
+      { word: "不該", target: "不", answer: "4", pinyin: "bù gāi", explain: "後面的「該 (gāi)」是第一聲，「不」保持本調讀第四聲 (bù)。" },
+      { word: "不早", target: "不", answer: "4", pinyin: "bù zǎo", explain: "後面的「早 (zǎo)」是第三聲，「不」保持本調讀第四聲 (bù)。" },
+
+      // 「不」讀第二聲 (bú)：後面跟第四聲字
+      { word: "不是", target: "不", answer: "2", pinyin: "bú shì", explain: "後面的「是 (shì)」是第四聲，所以「不」變讀第二聲 (bú)。" },
+      { word: "不要", target: "不", answer: "2", pinyin: "bú yào", explain: "後面的「要 (yào)」是第四聲，所以「不」變讀第二聲 (bú)。" },
+      { word: "不會", target: "不", answer: "2", pinyin: "bú huì", explain: "後面的「會 (huì)」是第四聲，所以「不」變讀第二聲 (bú)。" },
+      { word: "不對", target: "不", answer: "2", pinyin: "bú duì", explain: "後面的「對 (duì)」是第四聲，所以「不」變讀第二聲 (bú)。" },
+      { word: "不錯", target: "不", answer: "2", pinyin: "bú cuò", explain: "後面的「錯 (cuò)」是第四聲，所以「不」變讀第二聲 (bú)。" },
+      { word: "不怕", target: "不", answer: "2", pinyin: "bú pà", explain: "後面的「怕 (pà)」是第四聲，所以「不」變讀第二聲 (bú)。" },
+      { word: "不用", target: "不", answer: "2", pinyin: "bú yòng", explain: "後面的「用 (yòng)」是第四聲，所以「不」變讀第二聲 (bú)。" },
+      { word: "不信", target: "不", answer: "2", pinyin: "bú xìn", explain: "後面的「信 (xìn)」是第四聲，所以「不」變讀第二聲 (bú)。" },
+
+      // 「不」讀輕聲 (bu)：夾在重疊詞或可能補語中間
+      { word: "好不好", target: "不", answer: "0", pinyin: "hǎo bu hǎo", explain: "「不」夾在重疊詞「好不好」中間，要讀輕聲 (bu)。" },
+      { word: "去不去", target: "不", answer: "0", pinyin: "qù bu qù", explain: "「不」夾在重疊動詞「去不去」中間，要讀輕聲 (bu)。" },
+      { word: "是不是", target: "不", answer: "0", pinyin: "shì bu shì", explain: "「不」夾在重疊動詞「是不是」中間，要讀輕聲 (bu)。" },
+      { word: "看不見", target: "不", answer: "0", pinyin: "kàn bu jiàn", explain: "「不」夾在動詞和結果中間（看不見），要讀輕聲 (bu)。" },
+      { word: "聽不懂", target: "不", answer: "0", pinyin: "tīng bu dǒng", explain: "「不」夾在動詞和結果中間（聽不懂），要讀輕聲 (bu)。" },
+      { word: "來不及", target: "不", answer: "0", pinyin: "lái bu jí", explain: "「不」夾在「來不及」中間，要讀輕聲 (bu)。" },
+      { word: "行不行", target: "不", answer: "0", pinyin: "xíng bu xíng", explain: "「不」夾在重疊詞「行不行」中間，要讀輕聲 (bu)。" },
+      { word: "對不對", target: "不", answer: "0", pinyin: "duì bu duì", explain: "「不」夾在重疊詞「對不對」中間，要讀輕聲 (bu)。" },
+      { word: "買不起", target: "不", answer: "0", pinyin: "mǎi bu qǐ", explain: "「不」夾在動詞和結果中間（買不起），要讀輕聲 (bu)。" }
+    ];
+
+    const YIBU_OPTIONS_MAP = {
+      "一": [
+        { code: "1", pinyin: "yī", label: "第一聲 (本調)" },
+        { code: "2", pinyin: "yí", label: "第二聲 (變調)" },
+        { code: "4", pinyin: "yì", label: "第四聲 (變調)" },
+        { code: "0", pinyin: "yi", label: "輕聲" }
+      ],
+      "不": [
+        { code: "4", pinyin: "bù", label: "第四聲 (本調)" },
+        { code: "2", pinyin: "bú", label: "第二聲 (變調)" },
+        { code: "0", pinyin: "bu", label: "輕聲" }
+      ]
+    };
+
+    const YIBU_ROUND_SIZE = 20;
+    let yiBuMode = "all";
+    let yiBuRoundQuestions = [];
+    let yiBuCurrentIdx = 0;
+    let yiBuScore = 0;
+    let yiBuAnswered = false;
+    let yiBuWrongItems = [];
+
+    const toggleYiBuRulesBtn = document.getElementById("toggleYiBuRulesBtn");
+    const yiBuRulesPanel = document.getElementById("yiBuRulesPanel");
+    const yiBuProgressText = document.getElementById("yiBuProgressText");
+    const yiBuScoreText = document.getElementById("yiBuScoreText");
+    const yiBuGameBoard = document.getElementById("yiBuGameBoard");
+    const yiBuResultBoard = document.getElementById("yiBuResultBoard");
+    const yiBuPromptBadge = document.getElementById("yiBuPromptBadge");
+    const yiBuAutoSpeakToggle = document.getElementById("yiBuAutoSpeakToggle");
+    const yiBuWordDisplay = document.getElementById("yiBuWordDisplay");
+    const yiBuSpeakBtn = document.getElementById("yiBuSpeakBtn");
+    const yiBuSlowSpeakBtn = document.getElementById("yiBuSlowSpeakBtn");
+    const yiBuOptionsGrid = document.getElementById("yiBuOptionsGrid");
+    const yiBuFeedbackBox = document.getElementById("yiBuFeedbackBox");
+    const yiBuFeedbackTitle = document.getElementById("yiBuFeedbackTitle");
+    const yiBuFeedbackPinyin = document.getElementById("yiBuFeedbackPinyin");
+    const yiBuFeedbackExplain = document.getElementById("yiBuFeedbackExplain");
+    const yiBuNextBtn = document.getElementById("yiBuNextBtn");
+    const yiBuFinalScore = document.getElementById("yiBuFinalScore");
+    const yiBuFinalMsg = document.getElementById("yiBuFinalMsg");
+    const yiBuWrongReview = document.getElementById("yiBuWrongReview");
+    const yiBuWrongList = document.getElementById("yiBuWrongList");
+    const yiBuRestartBtn = document.getElementById("yiBuRestartBtn");
+
+    /**
+     * 洗牌演算法 (Fisher-Yates)
+     */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * 朗讀目前「一、不」遊戲題目
+     */
+    function speakYiBuCurrent(slow = false) {
+      const q = yiBuRoundQuestions[yiBuCurrentIdx];
+      if (!q) return;
+      stopAllAudio();
+      const seqId = activeSpeechId;
+      const baseRate = parseFloat(globalRateRange.value) || 0.65;
+      const rate = slow ? Math.max(0.5, baseRate - 0.15) : baseRate;
+      speakSimple(q.word, rate, seqId);
+    }
+
+    /**
+     * 開始新一局「一、不」變調遊戲
+     */
+    function startYiBuRound(shouldSpeak = false) {
+      const pool = YIBU_QUESTION_BANK.filter(item => {
+        if (yiBuMode === "yi") return item.target === "一";
+        if (yiBuMode === "bu") return item.target === "不";
+        return true;
+      });
+
+      yiBuRoundQuestions = shuffleArray(pool).slice(0, Math.min(YIBU_ROUND_SIZE, pool.length));
+      yiBuCurrentIdx = 0;
+      yiBuScore = 0;
+      yiBuWrongItems = [];
+
+      yiBuResultBoard.classList.add("hidden");
+      yiBuGameBoard.classList.remove("hidden");
+      renderYiBuQuestion(shouldSpeak);
+    }
+
+    /**
+     * 顯示目前題目與聲調選項
+     */
+    function renderYiBuQuestion(shouldSpeak = true) {
+      const q = yiBuRoundQuestions[yiBuCurrentIdx];
+      if (!q) return;
+
+      yiBuAnswered = false;
+      yiBuProgressText.textContent = `${yiBuCurrentIdx + 1} / ${yiBuRoundQuestions.length}`;
+      yiBuScoreText.textContent = String(yiBuScore);
+      yiBuPromptBadge.textContent = `請問「${q.target}」字應該讀什麼調？`;
+      yiBuFeedbackBox.classList.add("hidden");
+
+      // 高亮目標字（「一」或「不」）
+      yiBuWordDisplay.innerHTML = Array.from(q.word).map(ch => {
+        if (ch === q.target) {
+          return `<span class="inline-block px-2.5 py-0.5 mx-0.5 rounded-2xl bg-amber-200 text-amber-950 border-2 border-amber-400 shadow-sm">${ch}</span>`;
+        }
+        return `<span class="mx-0.5">${ch}</span>`;
+      }).join("");
+
+      const options = YIBU_OPTIONS_MAP[q.target];
+      yiBuOptionsGrid.innerHTML = "";
+      yiBuOptionsGrid.className = options.length === 3 ? "grid grid-cols-3 gap-2.5" : "grid grid-cols-2 gap-2.5";
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.code = opt.code;
+        btn.className = "yibu-opt-btn p-3.5 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 text-center shadow-sm transition active:scale-95 flex flex-col items-center gap-0.5";
+        btn.innerHTML = `
+          <span class="text-2xl font-extrabold text-sky-700">${opt.pinyin}</span>
+          <span class="text-xs font-bold text-slate-600">${opt.label}</span>
+        `;
+        btn.addEventListener("click", () => handleYiBuAnswer(opt.code, btn));
+        yiBuOptionsGrid.appendChild(btn);
+      });
+
+      if (shouldSpeak && yiBuAutoSpeakToggle.checked) {
+        speakYiBuCurrent(false);
+      }
+    }
+
+    /**
+     * 檢查小朋友的答案並顯示解析
+     */
+    function handleYiBuAnswer(selectedCode, clickedBtn) {
+      if (yiBuAnswered) return;
+      yiBuAnswered = true;
+
+      const q = yiBuRoundQuestions[yiBuCurrentIdx];
+      const isCorrect = selectedCode === q.answer;
+      const allBtns = yiBuOptionsGrid.querySelectorAll(".yibu-opt-btn");
+
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.code === q.answer) {
+          btn.className = "yibu-opt-btn p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-center shadow-sm flex flex-col items-center gap-0.5";
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.className = "yibu-opt-btn p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-center shadow-sm flex flex-col items-center gap-0.5 opacity-90";
+        } else {
+          btn.className = "yibu-opt-btn p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 text-center flex flex-col items-center gap-0.5 opacity-45";
+        }
+      });
+
+      yiBuFeedbackBox.classList.remove("hidden");
+      yiBuFeedbackPinyin.textContent = `正確讀音：${q.word}（${q.pinyin}）`;
+      yiBuFeedbackExplain.textContent = q.explain;
+
+      if (isCorrect) {
+        yiBuScore++;
+        yiBuScoreText.textContent = String(yiBuScore);
+        yiBuFeedbackBox.className = "p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 text-sm space-y-2";
+        yiBuFeedbackTitle.className = "font-bold text-base text-emerald-700";
+        yiBuFeedbackTitle.textContent = "🎉 答對了！真棒！";
+      } else {
+        yiBuWrongItems.push(q);
+        yiBuFeedbackBox.className = "p-4 rounded-2xl border-2 border-rose-300 bg-rose-50/70 text-sm space-y-2";
+        yiBuFeedbackTitle.className = "font-bold text-base text-rose-700";
+        yiBuFeedbackTitle.textContent = "💡 再聽一次記住它喔！";
+        // 答錯時自動再讀一次，加深聽覺印象
+        speakYiBuCurrent(false);
+      }
+
+      yiBuNextBtn.textContent = yiBuCurrentIdx >= yiBuRoundQuestions.length - 1 ? "查看成績 🏆" : "下一題 ➡";
+    }
+
+    /**
+     * 顯示回合結算與錯題溫習
+     */
+    function showYiBuResult() {
+      stopAllAudio();
+      yiBuGameBoard.classList.add("hidden");
+      yiBuResultBoard.classList.remove("hidden");
+
+      const total = yiBuRoundQuestions.length;
+      yiBuFinalScore.textContent = `${yiBuScore} / ${total} 分`;
+
+      if (yiBuScore === total) {
+        yiBuFinalMsg.textContent = "太厲害了！全部答對，「一」和「不」的變調完全掌握了！";
+      } else if (yiBuScore >= Math.ceil(total * 0.7)) {
+        yiBuFinalMsg.textContent = "表現非常出色！再多練幾次就能拿滿分了！";
+      } else {
+        yiBuFinalMsg.textContent = "加油！可以點開上方的「變調口訣」，邊聽邊練很快就會熟練！";
+      }
+
+      if (yiBuWrongItems.length > 0) {
+        yiBuWrongReview.classList.remove("hidden");
+        yiBuWrongList.innerHTML = "";
+        yiBuWrongItems.forEach(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left transition active:scale-95";
+          btn.innerHTML = `<div class="text-sm font-bold text-slate-800">🔊 ${item.word}</div><div class="text-xs font-semibold text-rose-600">${item.pinyin}</div>`;
+          btn.addEventListener("click", () => {
+            stopAllAudio();
+            const seqId = activeSpeechId;
+            speakSimple(item.word, parseFloat(globalRateRange.value), seqId);
+          });
+          yiBuWrongList.appendChild(btn);
+        });
+      } else {
+        yiBuWrongReview.classList.add("hidden");
+      }
+    }
+
+    function initYiBuGame() {
+      toggleYiBuRulesBtn.addEventListener("click", () => {
+        yiBuRulesPanel.classList.toggle("hidden");
+      });
+
+      document.querySelectorAll(".yibu-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          yiBuMode = btn.dataset.yibuMode;
+          document.querySelectorAll(".yibu-mode-btn").forEach(b => {
+            const active = b.dataset.yibuMode === yiBuMode;
+            b.className = active
+              ? "yibu-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition"
+              : "yibu-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition";
+          });
+          startYiBuRound(true);
+        });
+      });
+
+      yiBuSpeakBtn.addEventListener("click", () => speakYiBuCurrent(false));
+      yiBuSlowSpeakBtn.addEventListener("click", () => speakYiBuCurrent(true));
+
+      yiBuNextBtn.addEventListener("click", () => {
+        if (yiBuCurrentIdx < yiBuRoundQuestions.length - 1) {
+          yiBuCurrentIdx++;
+          renderYiBuQuestion(true);
+        } else {
+          showYiBuResult();
+        }
+      });
+
+      yiBuRestartBtn.addEventListener("click", () => startYiBuRound(true));
+
+      // 預先準備好第一局（初次載入不自動出聲，等切換進分頁後按按鈕即可）
+      startYiBuRound(false);
+    }
+
+    // =========================================================================
+    // 8. 頁面初始化
+    // =========================================================================
+    function initApp() {
+      try { buildPinyinIndex(); } catch (err) { console.error("建立拼音索引失敗:", err); }
+      try { initPinyinKeyboard(); } catch (err) { console.error("初始化拼音鍵盤失敗:", err); }
+      try { renderWordAnalysis(); } catch (err) { console.error("初始化字詞讀音失敗:", err); }
+      try { renderArticlePreview(); } catch (err) { console.error("初始化文章朗讀失敗:", err); }
+      try { updateDictationDisplay(); } catch (err) { console.error("初始化詞語聽寫失敗:", err); }
+      try { initYiBuGame(); } catch (err) { console.error("初始化一不變調遊戲失敗:", err); }
+    }
+
+    if (document.readyState === "complete") {
+      initApp();
+    } else {
+      window.addEventListener("load", initApp);
+    }
   </script>
 </body>
 </html>
